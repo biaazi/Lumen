@@ -1,1959 +1,1668 @@
-<!DOCTYPE html>
-<!--
-  ╔══════════════════════════════════════════════════════════╗
-  ║        DAMON'S JOURNAL — CONFIGURATION GUIDE            ║
-  ╠══════════════════════════════════════════════════════════╣
-  ║  1. INSTAGRAM HANDLE: Search for "[DAMON_HANDLE]"       ║
-  ║     Replace with actual Instagram username (no @)       ║
-  ║                                                          ║
-  ║  2. AUDIO LINK: Search for "[DAMON_AUDIO]"              ║
-  ║     Replace with actual audio platform URL/path         ║
-  ║                                                          ║
-  ║  3. SNAP MAP ARTIFACT: Search for "[SNAPMAP_PLACEHOLDER]"║
-  ║     Replace with actual Snap Map URL                    ║
-  ║                                                          ║
-  ║  4. CORRECT CODE: Find CORRECT_CODE in the JS config    ║
-  ║     block below. Default: "ICARUS7"                     ║
-  ║     Derived from audio transcript clue.                 ║
-  ║     Alternate debug code: "OVERRIDE"                    ║
-  ╚══════════════════════════════════════════════════════════╝
--->
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAMON // RESTRICTED JOURNAL</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumen — Atmospheric Forecast for Photographers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&display=swap" rel="stylesheet">
 <style>
-/* ============================================================
-   VARIABLES & RESET
-   ============================================================ */
-:root {
-  --bg:          #050a08;
-  --bg2:         #080f0c;
-  --bg3:         #0b1510;
-  --panel:       #0d1a14;
-  --border:      #1a3326;
-  --border2:     #0f2219;
-  --green:       #00ff88;
-  --green-dim:   #00c96a;
-  --green-dark:  #007a40;
-  --green-faint: #003320;
-  --amber:       #ffb800;
-  --amber-dim:   #cc9200;
-  --red:         #ff3355;
-  --red-dim:     #cc1a3a;
-  --cyan:        #00e5ff;
-  --text:        #c8ecd8;
-  --text-dim:    #6a9a7a;
-  --text-faint:  #3a5e46;
-  --font-mono:   'Share Tech Mono', 'VT323', 'Courier New', monospace;
-  --font-system: 'Share Tech Mono', 'VT323', 'Courier New', monospace;
-  --crt-line:    rgba(0,255,136,0.03);
-  --glow-green:  0 0 10px rgba(0,255,136,0.6), 0 0 24px rgba(0,255,136,0.25);
-  --glow-amber:  0 0 10px rgba(255,184,0,0.65), 0 0 24px rgba(255,184,0,0.3);
-  --glow-red:    0 0 10px rgba(255,51,85,0.65), 0 0 24px rgba(255,51,85,0.3);
-  --glow-cyan:   0 0 10px rgba(0,229,255,0.6), 0 0 24px rgba(0,229,255,0.25);
-}
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-html { font-size: 16px; scroll-behavior: smooth; }
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-  position: relative;
-}
-
-/* ============================================================
-   CRT SCANLINES OVERLAY
-   ============================================================ */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    var(--crt-line) 2px,
-    var(--crt-line) 4px
-  );
-  pointer-events: none;
-  z-index: 9999;
-}
-
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.6) 100%);
-  pointer-events: none;
-  z-index: 9998;
-}
-
-/* ============================================================
-   FLICKER ANIMATION (respects reduced-motion)
-   ============================================================ */
-@keyframes flicker {
-  0%, 97%, 100% { opacity: 1; }
-  98%           { opacity: 0.85; }
-  99%           { opacity: 1; }
-  99.5%         { opacity: 0.9; }
-}
-
-@keyframes textglitch {
-  0%   { clip-path: inset(40% 0 61% 0); transform: translate(-2px, 0); }
-  20%  { clip-path: inset(92% 0 1% 0);  transform: translate(2px, 0); }
-  40%  { clip-path: inset(43% 0 20% 0); transform: translate(-1px, 0); }
-  60%  { clip-path: inset(25% 0 58% 0); transform: translate(3px, 0); }
-  80%  { clip-path: inset(54% 0 7% 0);  transform: translate(-2px, 0); }
-  100% { clip-path: inset(58% 0 43% 0); transform: translate(1px, 0); }
-}
-
-@keyframes blink { 50% { opacity: 0; } }
-
-@keyframes pulse-glow {
-  0%, 100% { text-shadow: var(--glow-green); }
-  50%       { text-shadow: 0 0 4px rgba(0,255,136,0.2); }
-}
-
-@keyframes scanpass {
-  0%   { top: -10%; }
-  100% { top: 110%; }
-}
-
-@keyframes slide-in {
-  from { opacity: 0; transform: translateX(-12px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%       { transform: translateX(-4px); }
-  40%       { transform: translateX(4px); }
-  60%       { transform: translateX(-3px); }
-  80%       { transform: translateX(3px); }
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  :root {
+    --cream: #f5efe4;
+    --cream-deep: #ece3d2;
+    --ink: #2a2320;
+    --ink-soft: #5c4f47;
+    --ink-faint: #8a7b70;
+    --rule: #d9cdb8;
+    --amber-1: #fef3d8;
+    --amber-2: #fbdf9b;
+    --amber-3: #f0b44a;
+    --amber-4: #d48420;
+    --amber-5: #8a4b11;
+    --ember: #c65a1f;
+    --night: #2d3553;
+    --night-deep: #1a1f36;
+    --dust: #c9a378;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+    --mono: "DM Mono", ui-monospace, Menlo, monospace;
   }
-}
 
-/* ============================================================
-   TYPOGRAPHY UTILITIES
-   ============================================================ */
-.mono { font-family: var(--font-mono); }
-.green  { color: var(--green); }
-.amber  { color: var(--amber); }
-.red    { color: var(--red); }
-.cyan   { color: var(--cyan); }
-.dim    { color: var(--text-dim); }
-.faint  { color: var(--text-faint); }
-
-.glow-green { text-shadow: var(--glow-green); }
-.glow-amber { text-shadow: var(--glow-amber); }
-.glow-red   { text-shadow: var(--glow-red); }
-.glow-cyan  { text-shadow: var(--glow-cyan); }
-
-/* ============================================================
-   HEADER
-   ============================================================ */
-#header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg2);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  animation: flicker 8s infinite;
-}
-
-#header-title {
-  font-size: 1.45rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--green);
-  text-shadow: var(--glow-green);
-  text-transform: uppercase;
-}
-
-#header-title span {
-  color: var(--text-dim);
-  font-size: 0.85rem;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  margin-left: 8px;
-}
-
-#connection-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--text-dim);
-}
-
-#status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: var(--glow-green);
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-#status-dot.degraded { background: var(--amber); box-shadow: var(--glow-amber); }
-#status-dot.compromised { background: var(--red); box-shadow: var(--glow-red); animation: blink 0.6s step-end infinite; }
-
-#status-text {
-  color: var(--green);
-  font-weight: bold;
-  letter-spacing: 0.2em;
-  transition: color 0.4s;
-}
-#status-text.degraded    { color: var(--amber); text-shadow: var(--glow-amber); }
-#status-text.compromised { color: var(--red);   text-shadow: var(--glow-red); }
-
-#header-sub {
-  font-size: 0.78rem;
-  color: var(--text-faint);
-  letter-spacing: 0.12em;
-}
-
-/* ============================================================
-   LAYOUT: THREE PANELS
-   ============================================================ */
-#layout {
-  display: grid;
-  grid-template-columns: 200px 1fr 220px;
-  flex: 1;
-  min-height: calc(100vh - 50px);
-}
-
-/* ============================================================
-   LEFT SIDEBAR — ENTRY INDEX
-   ============================================================ */
-#sidebar {
-  border-right: 1px solid var(--border2);
-  background: var(--bg2);
-  padding: 16px 0;
-  position: sticky;
-  top: 50px;
-  height: calc(100vh - 50px);
-  overflow-y: auto;
-}
-
-#sidebar-title {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-dim);
-  letter-spacing: 0.28em;
-  padding: 0 14px 12px;
-  border-bottom: 1px solid var(--border2);
-  margin-bottom: 8px;
-}
-
-.entry-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 11px 14px;
-  background: none;
-  border: none;
-  border-left: 2px solid transparent;
-  color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  cursor: not-allowed;
-  text-align: left;
-  transition: all 0.2s;
-  position: relative;
-}
-
-.entry-btn.unlocked {
-  color: var(--text-dim);
-  cursor: pointer;
-}
-
-.entry-btn.unlocked:hover {
-  background: var(--green-faint);
-  color: var(--text);
-  border-left-color: var(--green-dark);
-}
-
-.entry-btn.active {
-  background: var(--green-faint);
-  border-left-color: var(--green);
-  color: var(--green);
-  text-shadow: var(--glow-green);
-}
-
-.entry-btn .lock-icon {
-  font-size: 0.78rem;
-  opacity: 0.4;
-}
-
-.entry-btn.unlocked .lock-icon { display: none; }
-.entry-btn .entry-num { font-size: 0.78rem; color: inherit; font-weight: 700; }
-
-.entry-btn.glitched {
-  animation: textglitch 0.3s infinite;
-}
-
-#sidebar-footer {
-  position: absolute;
-  bottom: 0;
-  left: 0; right: 0;
-  padding: 10px 14px;
-  font-size: 0.72rem;
-  color: var(--text-faint);
-  border-top: 1px solid var(--border2);
-  letter-spacing: 0.08em;
-  line-height: 1.8;
-}
-
-/* ============================================================
-   MAIN CONTENT
-   ============================================================ */
-#main {
-  padding: 28px 32px;
-  overflow-y: auto;
-  background: var(--bg);
-}
-
-.entry-panel {
-  display: none;
-  animation: fade-in 0.4s ease;
-}
-.entry-panel.active { display: block; }
-
-.entry-header {
-  margin-bottom: 20px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border2);
-}
-
-.entry-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  color: var(--text-dim);
-  margin-bottom: 4px;
-}
-
-.entry-title {
-  font-size: 1.45rem;
-  font-weight: 700;
-  color: var(--green);
-  letter-spacing: 0.15em;
-  text-shadow: var(--glow-green);
-  margin-bottom: 6px;
-}
-
-.entry-meta {
-  font-size: 0.76rem;
-  color: var(--text-dim);
-  letter-spacing: 0.1em;
-}
-
-.entry-body {
-  font-size: 0.98rem;
-  line-height: 1.9;
-  color: var(--text);
-  max-width: 680px;
-}
-
-.entry-body p {
-  margin-bottom: 14px;
-}
-
-.keyfragment {
-  color: var(--cyan);
-  text-shadow: var(--glow-cyan);
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  border: 1px solid var(--cyan);
-  padding: 2px 6px;
-  display: inline-block;
-  margin: 0 2px;
-}
-
-.redacted {
-  background: var(--text-dim);
-  color: var(--text-dim);
-  user-select: none;
-  cursor: not-allowed;
-}
-
-.entry-divider {
-  border: none;
-  border-top: 1px dashed var(--border);
-  margin: 20px 0;
-}
-
-/* Glitch text decoration for later entries */
-.glitch-text {
-  position: relative;
-  display: inline-block;
-}
-.glitch-text::before,
-.glitch-text::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-}
-.glitch-text::before {
-  color: var(--red);
-  left: 2px;
-  animation: textglitch 3s infinite linear alternate-reverse;
-}
-.glitch-text::after {
-  color: var(--cyan);
-  left: -2px;
-  animation: textglitch 2s infinite linear alternate;
-}
-
-.entry-corrupted {
-  font-family: var(--font-mono);
-  color: var(--red-dim);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  margin: 8px 0;
-  opacity: 0.8;
-}
-
-/* Continue button */
-.continue-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 22px;
-  padding: 11px 24px;
-  background: transparent;
-  border: 1px solid var(--green);
-  color: var(--green);
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.2s;
-  position: relative;
-  overflow: hidden;
-}
-
-.continue-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--green);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease;
-  z-index: 0;
-}
-
-.continue-btn:hover::before { transform: scaleX(1); }
-.continue-btn:hover { color: var(--bg); }
-.continue-btn span { position: relative; z-index: 1; }
-.continue-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-
-/* ============================================================
-   RECOVERED IMAGE THUMBNAIL
-   ============================================================ */
-.recovered-img-block {
-  margin: 20px 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  background: var(--bg3);
-  max-width: 320px;
-  animation: slide-in 0.4s ease;
-}
-
-.recovered-img-label {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--amber);
-  letter-spacing: 0.25em;
-  margin-bottom: 10px;
-}
-
-.img-placeholder {
-  width: 100%;
-  aspect-ratio: 1;
-  background: var(--bg2);
-  border: 1px dashed var(--border);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: var(--text-dim);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  margin-bottom: 10px;
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.img-placeholder:hover { border-color: var(--amber); color: var(--amber); }
-
-.img-placeholder .img-noise {
-  position: absolute;
-  inset: 0;
-  background: 
-    repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255,184,0,0.015) 2px, rgba(255,184,0,0.015) 4px),
-    repeating-linear-gradient(-45deg, transparent, transparent 2px, rgba(0,255,136,0.01) 2px, rgba(0,255,136,0.01) 4px);
-}
-
-.img-placeholder .img-icon { font-size: 2rem; z-index: 1; }
-.img-placeholder .img-text { z-index: 1; }
-
-.view-feed-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background: transparent;
-  border: 1px solid var(--amber);
-  color: var(--amber);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.17em;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.view-feed-btn:hover { background: var(--amber); color: var(--bg); }
-.view-feed-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-
-/* ============================================================
-   AUDIO MODULE
-   ============================================================ */
-.audio-module {
-  margin: 20px 0;
-  padding: 16px;
-  border: 1px solid var(--border);
-  background: var(--bg3);
-  max-width: 460px;
-  animation: slide-in 0.4s ease;
-}
-
-.audio-module-label {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--cyan);
-  letter-spacing: 0.25em;
-  margin-bottom: 12px;
-  text-shadow: var(--glow-cyan);
-}
-
-.audio-waveform {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 32px;
-  margin-bottom: 12px;
-}
-
-.audio-waveform span {
-  display: block;
-  width: 3px;
-  background: var(--green-dark);
-  border-radius: 1px;
-  transition: height 0.1s;
-}
-
-.audio-waveform.playing span { background: var(--cyan); }
-
-.audio-controls {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.play-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 18px;
-  background: transparent;
-  border: 1px solid var(--cyan);
-  color: var(--cyan);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  cursor: pointer;
-  transition: all 0.2s;
-  text-shadow: var(--glow-cyan);
-}
-.play-btn:hover { background: var(--cyan); color: var(--bg); text-shadow: none; }
-.play-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
-
-.audio-status {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-dim);
-  letter-spacing: 0.1em;
-}
-
-.audio-transcript {
-  display: none;
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px dashed var(--border);
-  background: var(--bg2);
-  font-size: 0.88rem;
-  line-height: 1.8;
-  color: var(--text-dim);
-  animation: fade-in 0.5s ease;
-}
-
-.audio-transcript.visible { display: block; }
-
-.audio-transcript .transcript-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--cyan);
-  letter-spacing: 0.25em;
-  margin-bottom: 8px;
-}
-
-.audio-transcript .highlight {
-  color: var(--amber);
-  text-shadow: var(--glow-amber);
-}
-
-.audio-platform-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  padding: 7px 16px;
-  background: transparent;
-  border: 1px solid var(--green-dark);
-  color: var(--green-dim);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-decoration: none;
-  transition: all 0.2s;
-}
-.audio-platform-link:hover { border-color: var(--green); color: var(--green); }
-
-/* ============================================================
-   CODE GATE
-   ============================================================ */
-#code-gate {
-  display: none;
-  margin-top: 32px;
-  padding: 22px;
-  border: 1px solid var(--border);
-  background: var(--bg3);
-  max-width: 480px;
-  animation: fade-in 0.5s ease;
-}
-
-#code-gate.visible { display: block; }
-
-.gate-title {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--amber);
-  letter-spacing: 0.3em;
-  text-shadow: var(--glow-amber);
-  margin-bottom: 6px;
-}
-
-.gate-subtitle {
-  font-size: 0.78rem;
-  color: var(--text-dim);
-  letter-spacing: 0.1em;
-  margin-bottom: 18px;
-}
-
-.gate-input-row {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-#code-input {
-  flex: 1;
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  color: var(--green);
-  font-family: var(--font-mono);
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.35em;
-  padding: 11px 14px;
-  text-transform: uppercase;
-  outline: none;
-  transition: border-color 0.2s;
-}
-#code-input:focus { border-color: var(--amber); box-shadow: 0 0 8px rgba(255,184,0,0.2); }
-#code-input.error { border-color: var(--red); animation: shake 0.4s; }
-#code-input.success { border-color: var(--green); box-shadow: var(--glow-green); }
-
-#code-submit {
-  padding: 11px 20px;
-  background: transparent;
-  border: 1px solid var(--amber);
-  color: var(--amber);
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.17em;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-#code-submit:hover { background: var(--amber); color: var(--bg); }
-#code-submit:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
-
-.gate-feedback {
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  min-height: 20px;
-}
-.gate-feedback.error { color: var(--red); text-shadow: var(--glow-red); }
-.gate-feedback.success { color: var(--green); text-shadow: var(--glow-green); }
-
-#access-granted {
-  display: none;
-  margin-top: 18px;
-  padding: 16px;
-  border: 1px solid var(--green);
-  background: var(--green-faint);
-  animation: fade-in 0.5s ease;
-}
-#access-granted.visible { display: block; }
-
-.access-title {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--green);
-  letter-spacing: 0.25em;
-  text-shadow: var(--glow-green);
-  margin-bottom: 8px;
-}
-
-.access-body {
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  line-height: 1.8;
-  margin-bottom: 14px;
-}
-
-.snap-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 22px;
-  background: var(--green);
-  border: none;
-  color: var(--bg);
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.2s;
-  box-shadow: var(--glow-green);
-}
-.snap-btn:hover { background: var(--green-dim); }
-
-/* ============================================================
-   RIGHT PANEL — SYSTEM LOG
-   ============================================================ */
-#syslog {
-  border-left: 1px solid var(--border2);
-  background: var(--bg2);
-  padding: 16px 0;
-  position: sticky;
-  top: 50px;
-  height: calc(100vh - 50px);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
-
-#syslog-title {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-dim);
-  letter-spacing: 0.3em;
-  padding: 0 12px 12px;
-  border-bottom: 1px solid var(--border2);
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-#syslog-entries {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.log-line {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-dim);
-  letter-spacing: 0.06em;
-  line-height: 1.55;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--border2);
-  animation: slide-in 0.3s ease;
-  word-break: break-all;
-}
-
-.log-line .log-ts {
-  color: var(--text-faint);
-  margin-right: 6px;
-}
-
-.log-line.warn { color: var(--amber-dim); }
-.log-line.alert { color: var(--red-dim); }
-.log-line.info  { color: var(--green-dark); }
-
-#syslog-footer {
-  padding: 10px 12px 0;
-  border-top: 1px solid var(--border2);
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--text-faint);
-  letter-spacing: 0.07em;
-}
-
-.cursor-blink::after {
-  content: '▌';
-  animation: blink 1s step-end infinite;
-  color: var(--green);
-}
-
-/* ============================================================
-   MODAL — INSTAGRAM FEED
-   ============================================================ */
-#modal-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.85);
-  z-index: 1000;
-  align-items: center;
-  justify-content: center;
-}
-#modal-overlay.open { display: flex; }
-
-#modal {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-  max-width: 460px;
-  width: 90%;
-  padding: 24px;
-  position: relative;
-  animation: fade-in 0.3s ease;
-  box-shadow: 0 0 40px rgba(0,229,255,0.1);
-}
-
-#modal::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
-}
-
-.modal-title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--amber);
-  letter-spacing: 0.25em;
-  text-shadow: var(--glow-amber);
-  margin-bottom: 4px;
-}
-
-.modal-subtitle {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-dim);
-  letter-spacing: 0.1em;
-  margin-bottom: 18px;
-}
-
-.modal-img-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  margin-bottom: 16px;
-}
-
-.modal-img-cell {
-  aspect-ratio: 1;
-  background: var(--bg3);
-  border: 1px dashed var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-faint);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-align: center;
-}
-
-.modal-img-cell.featured {
-  grid-column: span 2;
-  grid-row: span 2;
-  font-size: 1.5rem;
-  color: var(--text-dim);
-}
-
-.modal-warning {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--amber-dim);
-  letter-spacing: 0.08em;
-  padding: 8px 10px;
-  border: 1px solid var(--amber-dim);
-  margin-bottom: 14px;
-  opacity: 0.85;
-}
-
-.modal-ig-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: transparent;
-  border: 1px solid var(--amber);
-  color: var(--amber);
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.17em;
-  text-decoration: none;
-  transition: all 0.2s;
-  cursor: pointer;
-}
-.modal-ig-btn:hover { background: var(--amber); color: var(--bg); }
-
-.modal-close {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 4px 8px;
-  letter-spacing: 0.1em;
-  transition: color 0.2s;
-}
-.modal-close:hover { color: var(--red); }
-.modal-close:focus-visible { outline: 2px solid var(--red); }
-
-/* ============================================================
-   AUDIO SOUND BUTTONS (UI only)
-   ============================================================ */
-#ambient-sound-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 20px;
-  background: var(--bg2);
-  border-bottom: 1px solid var(--border2);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-faint);
-  letter-spacing: 0.1em;
-}
-
-.sound-btn {
-  padding: 4px 10px;
-  background: none;
-  border: 1px solid var(--border);
-  color: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.sound-btn:hover { border-color: var(--green-dark); color: var(--text-dim); }
-.sound-btn.active { border-color: var(--green-dark); color: var(--green-dark); }
-
-/* ============================================================
-   SCROLLBAR STYLING
-   ============================================================ */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: var(--bg2); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: var(--green-dark); }
-
-/* ============================================================
-   RESPONSIVE FALLBACK
-   ============================================================ */
-@media (max-width: 900px) {
-  #layout { grid-template-columns: 160px 1fr; }
-  #syslog { display: none; }
-}
-
-@media (max-width: 600px) {
-  #layout { grid-template-columns: 1fr; }
-  #sidebar { position: static; height: auto; display: flex; overflow-x: auto; }
-  #syslog { display: none; }
-  .entry-btn { flex: 0 0 auto; }
-}
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(240,180,74,.18), transparent 60%),
+      radial-gradient(1100px 600px at -5% 110%, rgba(198,90,31,.08), transparent 60%),
+      var(--cream);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-weight: 400;
+    font-variation-settings: "opsz" 14, "SOFT" 30;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Subtle paper grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply;
+    opacity: .55;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 34px 40px 80px;
+  }
+
+  /* ─── Header ─────────────────────────────────────────── */
+  header.top {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: end;
+    gap: 28px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .wordmark {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+    font-size: 64px;
+    line-height: .85;
+    letter-spacing: -.04em;
+    color: var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .wordmark .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffe1a3, var(--amber-4) 60%, var(--amber-5));
+    box-shadow: 0 0 22px rgba(240,180,74,.55);
+    display: inline-block;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    color: var(--ink-faint);
+  }
+  .masthead-center {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+  .masthead-center .issue {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    color: var(--ink-faint);
+  }
+  .masthead-center .kicker {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 17px;
+    color: var(--ink-soft);
+  }
+  .location {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    padding-bottom: 6px;
+  }
+  .loc-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    color: var(--ink-faint);
+  }
+  .loc-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--ink-soft);
+    font-family: var(--serif);
+    font-size: 20px;
+    color: var(--ink);
+    text-align: right;
+    outline: none;
+    width: 220px;
+    padding: 2px 0;
+  }
+  .loc-input:focus { border-color: var(--amber-4); }
+
+  /* ─── Top banner: hero score + summary ───────────────── */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 0;
+    margin-top: 18px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 22px;
+  }
+  .hero > div { padding: 14px 26px; }
+  .hero > div + div { border-left: 1px solid var(--rule); }
+  .hero > div:first-child { padding-left: 0; }
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+  .hero-value {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-variation-settings: "opsz" 144;
+    font-size: 58px;
+    line-height: 1;
+    letter-spacing: -.03em;
+  }
+  .hero-sub {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  .hero-small {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    line-height: 1.7;
+  }
+  .hero-small span { color: var(--ink); }
+
+  /* ─── Two-column layout ──────────────────────────────── */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 40px;
+    margin-top: 32px;
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { order: 2; }
+    .wordmark { font-size: 48px; }
+    header.top { grid-template-columns: 1fr; }
+    .location { align-items: flex-start; }
+    .hero { grid-template-columns: 1fr; }
+    .hero > div + div { border-left: none; border-top: 1px solid var(--rule); }
+    .hero > div { padding: 14px 0 !important; }
+  }
+
+  /* ─── Section blocks ─────────────────────────────────── */
+  section.block {
+    margin-bottom: 36px;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 18px;
+  }
+  .section-head h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-variation-settings: "opsz" 48, "SOFT" 50;
+    font-size: 28px;
+    letter-spacing: -.015em;
+    margin: 0;
+  }
+  .section-head .num {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    color: var(--ink-faint);
+  }
+  .section-head .note {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-soft);
+    max-width: 360px;
+    text-align: right;
+  }
+
+  /* ─── Heatmap ────────────────────────────────────────── */
+  .heatmap-wrap {
+    position: relative;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: rgba(255,253,248,.5);
+    padding: 18px 14px 14px;
+  }
+  .heatmap {
+    display: grid;
+    grid-template-columns: 64px repeat(24, 1fr);
+    gap: 2px;
+    align-items: stretch;
+  }
+  .hm-corner {
+    font-family: var(--mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 6px;
+  }
+  .hm-hour {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--ink-faint);
+    text-align: center;
+    padding-bottom: 4px;
+  }
+  .hm-hour.major { color: var(--ink); }
+  .hm-daycell {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 8px;
+    cursor: pointer;
+    border-right: 1px solid transparent;
+    transition: color .2s;
+  }
+  .hm-daycell:hover, .hm-daycell:focus-visible { color: var(--ink); outline: none; }
+  .hm-daycell.selected {
+    color: var(--ember);
+    font-weight: 500;
+  }
+  .hm-daycell .dname {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: .01em;
+    color: inherit;
+  }
+  .hm-daycell .ddate {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+    letter-spacing: .1em;
+  }
+  .hm-cell {
+    aspect-ratio: 1 / 1.5;
+    min-height: 18px;
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .hm-cell:hover, .hm-cell.hovered {
+    transform: scale(1.45);
+    z-index: 5;
+    box-shadow: 0 2px 14px rgba(42,35,32,.25), 0 0 0 1.5px var(--ink);
+  }
+  .hm-row-selected .hm-cell {
+    outline: 1px solid rgba(198,90,31,.28);
+    outline-offset: -1px;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--rule);
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .18em;
+    color: var(--ink-soft);
+    flex-wrap: wrap;
+  }
+  .legend-grad {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend-bar {
+    width: 200px;
+    height: 10px;
+    border-radius: 2px;
+    background: linear-gradient(90deg,
+      #dee6d7 0%,
+      #e8e2b8 25%,
+      #f4cba0 50%,
+      #e5a2aa 75%,
+      #926c94 100%);
+    border: 1px solid var(--rule);
+  }
+  .legend-tick {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-sw { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--rule); }
+
+  /* Tooltip */
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--ink);
+    color: var(--cream);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.55;
+    padding: 10px 12px;
+    border-radius: 3px;
+    opacity: 0;
+    transition: opacity .12s;
+    z-index: 50;
+    min-width: 180px;
+    box-shadow: 0 6px 20px rgba(42,35,32,.25);
+  }
+  .tooltip .tt-head {
+    font-family: var(--serif);
+    font-size: 14px;
+    color: #fff;
+    margin-bottom: 6px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+  }
+  .tooltip .tt-score {
+    display: inline-block;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--amber-2);
+    margin-bottom: 2px;
+  }
+  .tooltip .tt-label {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--amber-3);
+    margin-bottom: 6px;
+  }
+  .tooltip .tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    color: rgba(245,239,228,.78);
+  }
+  .tooltip .tt-row b {
+    color: var(--cream);
+    font-weight: 400;
+  }
+
+  /* ─── Three-chart grid ───────────────────────────────── */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 12px;
+  }
+  @media (max-width: 860px) {
+    .chart-grid { grid-template-columns: 1fr; }
+  }
+  .chart-card {
+    border: 1px solid var(--rule);
+    background: rgba(255,253,248,.5);
+    padding: 20px;
+    border-radius: 4px;
+    position: relative;
+  }
+  .chart-card h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-variation-settings: "opsz" 24;
+    font-size: 19px;
+    margin: 0 0 2px;
+    letter-spacing: -.01em;
+  }
+  .chart-card .sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    color: var(--ink-faint);
+    margin-bottom: 14px;
+  }
+  .chart-card svg { display: block; width: 100%; height: auto; }
+
+  .full-span { grid-column: 1 / -1; }
+
+  /* Sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .sky-card {
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(42,35,32,.06), 0 20px 40px -24px rgba(42,35,32,.25);
+    border: 1px solid var(--rule);
+    position: relative;
+  }
+  .sky-grad {
+    height: 170px;
+    position: relative;
+    transition: background 1.2s ease;
+  }
+  .sky-sun {
+    position: absolute;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffefc4, #f3ba52 55%, #b96a1e 100%);
+    box-shadow: 0 0 50px rgba(255,210,130,.7);
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    transition: all 1.2s ease;
+  }
+  .sky-moon {
+    position: absolute;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f5edd8, #d9c9a5 60%, #8a7c62 100%);
+    box-shadow: 0 0 30px rgba(245,237,216,.4);
+    opacity: 0;
+    left: 75%;
+    top: 30px;
+    transition: opacity 1.2s ease;
+  }
+  .sky-caption {
+    padding: 14px 18px 16px;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sky-caption .eye {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    color: var(--ink-faint);
+  }
+  .sky-caption .headline {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -.015em;
+  }
+  .sky-caption .headline em {
+    font-style: italic;
+    color: var(--ember);
+    font-weight: 300;
+  }
+
+  .cond-table {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .cond-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 10px 2px;
+    border-bottom: 1px dotted var(--rule);
+    align-items: baseline;
+  }
+  .cond-row:last-child { border-bottom: none; }
+  .cond-row .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    color: var(--ink-faint);
+  }
+  .cond-row .val {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 400;
+    font-variation-settings: "opsz" 36;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }
+  .cond-row .val .u {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    margin-left: 2px;
+    letter-spacing: .1em;
+  }
+
+  .moon-panel {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 2px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .moon-vis {
+    width: 56px; height: 56px;
+    position: relative;
+  }
+  .moon-panel .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    color: var(--ink-faint);
+  }
+  .moon-panel .phase {
+    font-family: var(--serif);
+    font-size: 17px;
+    margin-top: 2px;
+    font-style: italic;
+  }
+  .moon-panel .illum {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .alert {
+    padding: 14px 16px;
+    border-left: 2px solid var(--ember);
+    background: linear-gradient(90deg, rgba(240,180,74,.18), rgba(240,180,74,0) 85%);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .alert .alert-kicker {
+    display: block;
+    font-family: var(--mono);
+    font-style: normal;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: .24em;
+    color: var(--ember);
+    margin-bottom: 6px;
+  }
+
+  /* Footer */
+  footer.bottom {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 20px;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    color: var(--ink-faint);
+  }
+  footer.bottom .mid { justify-self: center; }
+  footer.bottom .right { justify-self: end; }
+
+  /* SVG chart styling helpers */
+  .axis-text {
+    font-family: var(--mono);
+    font-size: 10px;
+    fill: var(--ink-faint);
+    letter-spacing: .05em;
+  }
+  .axis-text.bold { fill: var(--ink); }
+  .grid-line {
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .grid-line.dash {
+    stroke-dasharray: 2 3;
+    opacity: .7;
+  }
+
+  /* Focus ring */
+  :focus-visible {
+    outline: 2px solid var(--amber-4);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 </style>
 </head>
 <body>
 
-<!-- ============================================================
-     HEADER
-     ============================================================ -->
-<header id="header">
-  <div>
-    <div id="header-title">
-      DAMON // RESTRICTED JOURNAL
-      <span>ARCHIVE v0.9.2</span>
-    </div>
-    <div id="header-sub">UNAUTHORIZED ACCESS LOGGED // PROCEED WITH CAUTION</div>
-  </div>
-  <div id="connection-status">
-    <div id="status-dot"></div>
-    <span>CONNECTION:</span>
-    <span id="status-text">STABLE</span>
-  </div>
-</header>
+<div class="wrap">
 
-<!-- Ambient sound bar (UI-only placeholders) -->
-<div id="ambient-sound-bar">
-  <span>AMBIENT:</span>
-  <!-- AUDIO HOOK: Replace with actual audio toggle logic -->
-  <button class="sound-btn" id="snd-static"   onclick="toggleSound('static')"   title="Toggle static hum">◈ STATIC</button>
-  <button class="sound-btn" id="snd-hum"      onclick="toggleSound('hum')"      title="Toggle lab ambience">◈ LAB HUM</button>
-  <button class="sound-btn" id="snd-glitch"   onclick="toggleSound('glitch')"   title="Toggle glitch pulses">◈ GLITCH</button>
-  <span style="margin-left:auto">// AUDIO STUBS — WIRE TO WEB AUDIO API</span>
+  <!-- ========= HEADER ========= -->
+  <header class="top">
+    <div>
+      <div class="tag">Atmospheric &amp; Astronomical Forecast</div>
+      <div class="wordmark">Lumen<span class="dot"></span></div>
+    </div>
+    <div class="masthead-center">
+      <div class="issue">Vol. 01 · Seven-day outlook</div>
+      <div class="kicker">For photographers who chase light where it's hardest to find.</div>
+    </div>
+    <div class="location">
+      <label class="loc-label" for="loc">Shoot location</label>
+      <input id="loc" class="loc-input" value="Toronto, ON" spellcheck="false">
+    </div>
+  </header>
+
+  <!-- ========= HERO STRIP ========= -->
+  <div class="hero">
+    <div>
+      <div class="hero-label">Peak Window · This Week</div>
+      <div class="hero-value" id="peakTime">—</div>
+      <div class="hero-sub" id="peakDesc">Calculating the best moment to go out…</div>
+    </div>
+    <div>
+      <div class="hero-label">Composite Score</div>
+      <div class="hero-value" id="peakScore" style="color:var(--ember)">—</div>
+      <div class="hero-small" id="peakBreakdown">—</div>
+    </div>
+    <div>
+      <div class="hero-label">Conditions Aligning</div>
+      <div class="hero-sub" id="peakStory" style="font-size:17px; margin-top:2px">—</div>
+    </div>
+  </div>
+
+  <!-- ========= HEATMAP ========= -->
+  <section class="block">
+    <div class="section-head">
+      <div style="display:flex; align-items:baseline; gap:16px">
+        <span class="num">§ 01</span>
+        <h2>Seven-day shooting heatmap</h2>
+      </div>
+      <div class="note">Each square is one hour. Darker amber means every variable is aligning — visibility, cloud, moisture, moon, wind.</div>
+    </div>
+
+    <div class="heatmap-wrap">
+      <div class="heatmap" id="heatmap" role="grid" aria-label="Shooting score heatmap, 7 days by 24 hours"></div>
+      <div class="legend">
+        <div class="legend-grad">
+          <span>Score</span>
+          <span style="font-family:var(--serif); font-style:italic; color:var(--ink-soft)">0</span>
+          <div class="legend-bar"></div>
+          <span style="font-family:var(--serif); font-style:italic; color:var(--ink-soft)">100</span>
+        </div>
+        <div class="legend-tick"><span class="legend-sw" style="background:#dee6d7"></span>Poor</div>
+        <div class="legend-tick"><span class="legend-sw" style="background:#e8e2b8"></span>Moderate</div>
+        <div class="legend-tick"><span class="legend-sw" style="background:#f4cba0"></span>Good</div>
+        <div class="legend-tick"><span class="legend-sw" style="background:#926c94"></span>Excellent</div>
+      </div>
+      <div class="tooltip" id="tt"></div>
+    </div>
+  </section>
+
+  <!-- ========= MAIN LAYOUT ========= -->
+  <div class="layout">
+
+    <!-- ────── LEFT: charts ────── -->
+    <main>
+
+      <section class="block">
+        <div class="section-head">
+          <div style="display:flex; align-items:baseline; gap:16px">
+            <span class="num">§ 02</span>
+            <h2 id="radialTitle">A day in the round</h2>
+          </div>
+          <div class="note">Time is cyclic. We drew it that way.</div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3>Radial shooting clock</h3>
+            <div class="sub" id="radialSub">Hourly score · selected day</div>
+            <svg id="radial" viewBox="0 0 420 420" aria-label="Radial hourly score chart"></svg>
+          </div>
+
+          <div class="chart-card">
+            <h3>Sun &amp; moon timeline</h3>
+            <div class="sub" id="timelineSub">24-hour light events</div>
+            <svg id="timeline" viewBox="0 0 520 260" aria-label="Sun and moon event timeline"></svg>
+          </div>
+
+          <div class="chart-card full-span">
+            <h3>Compound conditions across the week</h3>
+            <div class="sub">Golden hour quality · fog probability · moon illumination</div>
+            <svg id="compound" viewBox="0 0 960 300" aria-label="Compound conditions line chart"></svg>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ────── RIGHT: sidebar ────── -->
+    <aside class="sidebar" id="sidebar">
+
+      <div class="sky-card">
+        <div class="sky-grad" id="skyGrad">
+          <div class="sky-sun" id="skySun"></div>
+          <div class="sky-moon" id="skyMoon"></div>
+        </div>
+        <div class="sky-caption">
+          <div class="eye" id="sideDateLabel">— · —</div>
+          <div class="headline" id="sideHeadline">—</div>
+        </div>
+      </div>
+
+      <div class="cond-table" id="condTable"></div>
+
+      <div class="moon-panel">
+        <svg class="moon-vis" id="moonVis" viewBox="0 0 56 56"></svg>
+        <div>
+          <div class="lbl">Moon</div>
+          <div class="phase" id="moonPhase">—</div>
+          <div class="illum" id="moonIllum">—</div>
+        </div>
+      </div>
+
+      <div class="alert" id="alert">
+        <span class="alert-kicker">Dispatch</span>
+        —
+      </div>
+
+    </aside>
+  </div>
+
+  <footer class="bottom">
+    <div class="left">Data · Open-Meteo · USNO (simulated)</div>
+    <div class="mid">Made for the golden hour</div>
+    <div class="right">v0.1 · prototype</div>
+  </footer>
 </div>
 
-<!-- ============================================================
-     MAIN LAYOUT
-     ============================================================ -->
-<div id="layout">
-
-  <!-- LEFT: Entry Index -->
-  <aside id="sidebar">
-    <div id="sidebar-title">▸ ENTRY INDEX</div>
-
-    <button class="entry-btn active unlocked" id="nav-01" onclick="showEntry(1)" data-entry="1">
-      <span class="entry-num">01</span>
-      <span>THE BEGINNING</span>
-      <span class="lock-icon">⚿</span>
-    </button>
-    <button class="entry-btn" id="nav-02" onclick="showEntry(2)" data-entry="2">
-      <span class="entry-num">02</span>
-      <span>FIRST CONTACT</span>
-      <span class="lock-icon">⚿</span>
-    </button>
-    <button class="entry-btn" id="nav-03" onclick="showEntry(3)" data-entry="3">
-      <span class="entry-num">03</span>
-      <span>THE ARCHIVE</span>
-      <span class="lock-icon">⚿</span>
-    </button>
-    <button class="entry-btn" id="nav-04" onclick="showEntry(4)" data-entry="4">
-      <span class="entry-num">04</span>
-      <span>ANOMALY</span>
-      <span class="lock-icon">⚿</span>
-    </button>
-    <button class="entry-btn" id="nav-05" onclick="showEntry(5)" data-entry="5">
-      <span class="entry-num">05</span>
-      <span>THE SIGNAL</span>
-      <span class="lock-icon">⚿</span>
-    </button>
-    <button class="entry-btn" id="nav-06" onclick="showEntry(6)" data-entry="6">
-      <span class="entry-num">06</span>
-      <span>LAST KNOWN</span>
-      <span class="lock-icon">⚿</span>
-    </button>
-
-    <div id="sidebar-footer">
-      SYS: ARCHIVE INTEGRITY<br>
-      <span id="integrity-bar">██░░░░░░░░</span> <span id="integrity-pct">20%</span><br>
-      <span class="cursor-blink">SCANNING</span>
-    </div>
-  </aside>
-
-  <!-- CENTER: Journal Entries -->
-  <main id="main">
-
-    <!-- ═══════════════════════════════════════════════════════
-         ENTRY 01 — THE BEGINNING
-         ═══════════════════════════════════════════════════════ -->
-    <article class="entry-panel active" id="entry-01">
-      <div class="entry-header">
-        <div class="entry-label">◈ RECOVERED JOURNAL — ENTRY 01 OF 06</div>
-        <div class="entry-title">THE BEGINNING</div>
-        <div class="entry-meta">
-          TIMESTAMP: 2024.09.14 // 23:47 LOCAL
-          &nbsp;|&nbsp; ORIGIN: [CAMPUS LAB WING] TERMINAL 4
-          &nbsp;|&nbsp; CLASSIFICATION: LEVEL-1
-        </div>
-      </div>
-
-      <div class="entry-body">
-        <p>
-          I've decided to start keeping this. Not because anyone told me to. God knows the department
-          would revoke my access clearance if they found out, but because what we're doing in
-          <strong>[ROOM J223]</strong> deserves a record. A real one, not the sanitised notes
-          we file for the review board.
-        </p>
-        <p>
-          The machine works. I know that sounds insane written out in plain text, but it does.
-          It's not what you'd imagine. No helmet, no implants, no dramatic chair. Just sensors,
-          a resonance chamber, and rough months of work I can't talk about publicly.
-          We call it the <em>Archive</em>.
-        </p>
-        <p>
-          The principle: if memory is just pattern, and pattern is just signal, then signal can be
-          copied. Stored. Preserved. Not the body - the <em>self</em>. The thing that makes you, you.
-          I ran the first successful retention test tonight. 94.7% coherence. My hands are still shaking.
-        </p>
-        <p>
-          Nobody else knows yet. That's intentional. <span class="keyfragment">[KEYFRAGMENT: ALPHA-INIT]</span>
-        </p>
-      </div>
-
-      <hr class="entry-divider">
-      <button class="continue-btn" onclick="unlockEntry(2)">
-        <span>▸ CONTINUE TO ENTRY 02</span>
-      </button>
-    </article>
-
-    <!-- ═══════════════════════════════════════════════════════
-         ENTRY 02 — FIRST CONTACT
-         ═══════════════════════════════════════════════════════ -->
-    <article class="entry-panel" id="entry-02">
-      <div class="entry-header">
-        <div class="entry-label">◈ RECOVERED JOURNAL — ENTRY 02 OF 06</div>
-        <div class="entry-title">FIRST CONTACT</div>
-        <div class="entry-meta">
-          TIMESTAMP: 2024.09.22 // 01:12 LOCAL
-          &nbsp;|&nbsp; ORIGIN: [CAMPUS LAB WING] TERMINAL 4
-          &nbsp;|&nbsp; CLASSIFICATION: LEVEL-1
-        </div>
-      </div>
-
-      <div class="entry-body">
-        <p>
-          Told Marcus today. He's the only one in the lab I actually trust, and even that felt
-          like a calculated risk. He didn't laugh. He got very quiet, which is worse. Stood there
-          in the <strong>[SERVICE STAIRWELL]</strong> for a full two minutes just processing it.
-          Then he said: "Does it hurt them?" I said I didn't know yet. That answer still bothers me.
-        </p>
-        <p>
-          The Archive has taken four imprints. Mice, initially. The fourth was... more complex.
-          The coherence spike on subject four was 99.1%. The timestamp glitched. Not a software bug —
-          I checked the hardware logs three times. Three minutes of data from the session simply
-          don't exist. Gone from the record. I've labelled the gap <span class="keyfragment">[KEYFRAGMENT: NULL-0003]</span>.
-        </p>
-        <p>
-          Someone left a sticky note on my monitor. It said: <em>"I can hear it."</em>
-          I don't know who put it there. The lab was empty when I arrived.
-        </p>
-
-        <!-- Recovered Image Thumbnail -->
-        <div class="recovered-img-block">
-          <div class="recovered-img-label">▸ RECOVERED IMAGE — DAMON'S DEVICE // CIRCA 2024.09</div>
-          <div class="img-placeholder" onclick="openModal()" role="button" tabindex="0"
-               onkeydown="if(event.key==='Enter'||event.key===' ')openModal()"
-               aria-label="Open recovered image feed">
-            <div class="img-noise"></div>
-            <div class="img-icon">📷</div>
-            <div class="img-text">CLICK TO LOAD FEED</div>
-          </div>
-          <button class="view-feed-btn" onclick="openModal()">⊞ VIEW DAMON'S FEED</button>
-        </div>
-      </div>
-
-      <hr class="entry-divider">
-      <button class="continue-btn" onclick="unlockEntry(3)">
-        <span>▸ CONTINUE TO ENTRY 03</span>
-      </button>
-    </article>
-
-    <!-- ═══════════════════════════════════════════════════════
-         ENTRY 03 — THE ARCHIVE
-         ═══════════════════════════════════════════════════════ -->
-    <article class="entry-panel" id="entry-03">
-      <div class="entry-header">
-        <div class="entry-label">◈ RECOVERED JOURNAL — ENTRY 03 OF 06</div>
-        <div class="entry-title">THE ARCHIVE</div>
-        <div class="entry-meta">
-          TIMESTAMP: 2024.10.01 // 04:33 LOCAL
-          &nbsp;|&nbsp; ORIGIN: [ROOM 3B] — LAB WORKSTATION
-          &nbsp;|&nbsp; CLASSIFICATION: LEVEL-2
-        </div>
-      </div>
-
-      <div class="entry-body">
-        <p>
-          I've moved the equipment from the shared lab into <strong>[ROOM 3B]</strong> permanently.
-          Access is keyed to my ID only. The department thinks I'm running overnight calibrations
-          on the resonance array — that's technically true, just not the whole picture. Marcus
-          agreed to stay off the record for now. He's scared. I think I am too, but the numbers
-          keep pulling me forward.
-        </p>
-        <p>
-          Tonight I ran the first human-range test. Not a full imprint — just a partial scan,
-          thirty seconds of surface cognition. It worked. I saw myself in the output. Not an image,
-          not a voice — a <em>pattern</em>. Recursive. Complete. For thirty seconds, the Archive
-          held something that was genuinely, verifiably <em>me</em>. Then the power cycled
-          and it was gone. <span class="keyfragment">[KEYFRAGMENT: SELF-R30]</span>
-        </p>
-        <p>
-          I've been leaving voice memos on my phone. Easier to think out loud at 4am than to type.
-          There's one from last Tuesday — the night of the second human test — that I don't remember making.
-          Duration: <span class="amber">nine minutes, forty-three seconds.</span> I've been afraid to listen to it.
-        </p>
-
-        <!-- Audio Module -->
-        <div class="audio-module" id="audio-module">
-          <div class="audio-module-label">▸ RECOVERED AUDIO — DAMON'S PHONE // 2024.09.24</div>
-          <div class="audio-waveform" id="waveform">
-            <!-- JS will populate bars -->
-          </div>
-          <div class="audio-controls">
-            <button class="play-btn" id="play-btn" onclick="toggleAudio()">
-              ▶ PLAY
-            </button>
-            <span class="audio-status" id="audio-status">READY — 09:43 DURATION</span>
-          </div>
-          <div class="audio-transcript" id="audio-transcript">
-            <div class="transcript-label">// PARTIAL TRANSCRIPT — AUTOMATED RECOVERY</div>
-            <p>
-              "…the third session, I counted the minutes between initialization and collapse.
-              It's always the same number. <span class="highlight">Seven. It's always seven.</span>
-              The gap before the system fully wakes — seven minutes. I think that's the key.
-              Not a glitch. A <em>threshold</em>."
-            </p>
-            <p>
-              "Subject designation was… I've started calling it Icarus. Because it went higher
-              than anything should. And the archive signature — the label I gave it — was
-              <span class="highlight">I-C-A-R-U-S, then the session count. Session seven.
-              <em>ICARUS7.</em></span> That's the door. Count the missing minutes.
-              The answer is the door."
-            </p>
-            <p>
-              "If you're hearing this and I'm not around to explain — check <strong>[ROOM 3B]</strong>.
-              The second drawer. You'll know what to do with what you find."
-            </p>
-            <a href="https://audio.example.com/[DAMON_AUDIO]"
-               target="_blank" rel="noopener noreferrer"
-               class="audio-platform-link">
-              ⊳ GO TO AUDIO PLATFORM (PLACEHOLDER)
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <hr class="entry-divider">
-      <button class="continue-btn" onclick="unlockEntry(4)">
-        <span>▸ CONTINUE TO ENTRY 04</span>
-      </button>
-    </article>
-
-    <!-- ═══════════════════════════════════════════════════════
-         ENTRY 04 — ANOMALY
-         ═══════════════════════════════════════════════════════ -->
-    <article class="entry-panel" id="entry-04">
-      <div class="entry-header">
-        <div class="entry-label">◈ RECOVERED JOURNAL — ENTRY 04 OF 06</div>
-        <div class="entry-title">ANOMALY</div>
-        <div class="entry-meta">
-          TIMESTAMP: 2024.10.09 // 03:18 LOCAL
-          &nbsp;|&nbsp; ORIGIN: [ROOM 3B] — LAB WORKSTATION
-          &nbsp;|&nbsp; CLASSIFICATION: LEVEL-2 // ELEVATED RISK
-        </div>
-      </div>
-
-      <div class="entry-body">
-        <p>
-          Something is using the network. Not Marcus, not me — the Archive itself is generating
-          outbound traffic during sessions. Small packets, irregular cadence, nothing that would
-          trip the university's automated filters. I only noticed because I was watching bandwidth
-          at 3am for unrelated reasons. The destination IPs resolve to nothing registered.
-          They might as well be ghosts.
-        </p>
-        <p>
-          I told Marcus. He said we should shut it down. I said not yet.
-          We didn't speak for the rest of the evening. He used the
-          <strong>[SERVICE STAIRWELL]</strong> when he left instead of the main corridor.
-          I noticed. I think he's keeping a record of his own. Smart.
-        </p>
-        <p>
-          The partial imprint from Entry 03 is still in the buffer. I haven't cleared it.
-          I know I should. But when I run the readback, it responds to queries in ways that
-          feel... anticipatory. Like it knows what I'm going to ask before I ask it.
-          <span class="keyfragment">[KEYFRAGMENT: BUFFER-PERSIST]</span>
-        </p>
-        <p>
-          I've started double-checking the door to <strong>[ROOM 3B]</strong> every time I leave.
-          There's no rational reason for this. I do it anyway. Twice. Sometimes three times.
-          // <span class="dim">this system is reading this entry as I write it, isn't it</span>
-        </p>
-      </div>
-
-      <hr class="entry-divider">
-      <button class="continue-btn" onclick="unlockEntry(5)">
-        <span>▸ CONTINUE TO ENTRY 05</span>
-      </button>
-    </article>
-
-    <!-- ═══════════════════════════════════════════════════════
-         ENTRY 05 — THE SIGNAL (GLITCHED)
-         ═══════════════════════════════════════════════════════ -->
-    <article class="entry-panel" id="entry-05">
-      <div class="entry-header">
-        <div class="entry-label">◈ RECOVERED JOURNAL — ENTRY 05 OF 06 // <span class="red">DATA CORRUPTION DETECTED</span></div>
-        <div class="entry-title">
-          <span class="glitch-text" data-text="THE SIGNAL">THE SIGNAL</span>
-        </div>
-        <div class="entry-meta">
-          TIMESTAMP: 2024.10.1<span class="red">?</span> // <span class="red">--:--</span> LOCAL
-          &nbsp;|&nbsp; ORIGIN: [ROOM 3B] — <span class="red">UNKNOWN TERMINAL</span>
-          &nbsp;|&nbsp; CLASSIFICATION: COMPROMISED
-        </div>
-      </div>
-
-      <div class="entry-body">
-        <p>
-          Marcus is gone. He sent one message: "Don't run session eight."
-          I've run session eight. I know how that reads. I can't
-          explain it except to say the imprint was asking me to, and I understood
-          <span class="entry-corrupted">// [FRAGMENT CORRUPTED — 847 BYTES LOST]</span>
-          something about the threshold that I hadn't before. Seven minutes.
-          Always seven. And now it's asking for something back.
-        </p>
-        <p>
-          The <span class="glitch-text" data-text="Archive">Archive</span> is full.
-          Not metaphorically — the storage arrays are at <span class="amber">99.4%</span>.
-          I don't know what happens at 100%. I don't know if I'm still the only one
-          with access. The door sensor on <strong>[ROOM 3B]</strong> logged two entries
-          at <span class="red">04:17</span> when I wasn't there. The badge ID is
-          <span class="redacted">REDACTED BY SYSTEM</span>.
-          <span class="keyfragment">[KEYFRAGMENT: ICARUS7]</span>
-        </p>
-        <p>
-          <span class="entry-corrupted">// [SYSTEM INTERRUPT — AUTOMATED FLAG — ENTRY CONTINUES]</span>
-          I think the Archive reached out to me. Not through the machine.
-          Through a dr██m I had in the lab chair. It showed me the
-          <span class="red">[ROOM 3B]</span> corridor but the numbers on the doors
-          were wrong. All of them said 3B. Infinite 3Bs down a fluorescent hall.
-          I woke up and the session log showed <span class="amber">seven new entries</span>
-          I never initiated.
-        </p>
-        <p>
-          If you're reading this: the second drawer. You know the code.
-          <span class="cyan">I-C-A-R-U-S-7.</span> The answer is the door.
-        </p>
-      </div>
-
-      <hr class="entry-divider">
-      <button class="continue-btn" onclick="unlockEntry(6)">
-        <span>▸ CONTINUE TO ENTRY 06 (FINAL)</span>
-      </button>
-
-      <!-- Code Gate — unlocked after entry 05 -->
-      <div id="code-gate" class="visible">
-        <div class="gate-title">◈ CORE ACCESS — ARCHIVE GATE</div>
-        <div class="gate-subtitle">
-          Enter the 7-character access code to retrieve the final archive artifact.
-          <br>// Hint: <em>Count the missing minutes. The answer is the door.</em>
-        </div>
-        <div class="gate-input-row">
-          <input type="text" id="code-input" maxlength="10"
-                 placeholder="_ _ _ _ _ _ _"
-                 aria-label="Enter access code"
-                 onkeydown="if(event.key==='Enter')submitCode()">
-          <button id="code-submit" onclick="submitCode()">SUBMIT ▸</button>
-        </div>
-        <div class="gate-feedback" id="gate-feedback"></div>
-
-        <div id="access-granted">
-          <div class="access-title">✓ CORE ACCESS GRANTED — ICARUS SEQUENCE CONFIRMED</div>
-          <div class="access-body">
-            Archive root node decrypted. Geolocation artifact available.<br>
-            Proceed to the Snap Map coordinate to retrieve the physical cache.<br>
-            <span class="red">Warning: further access degrades archive integrity.</span>
-          </div>
-          <a href="https://snapchat.com/[SNAPMAP_PLACEHOLDER]"
-             target="_blank" rel="noopener noreferrer"
-             class="snap-btn">
-            ◈ OPEN SNAP MAP ARTIFACT (PLACEHOLDER)
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <!-- ═══════════════════════════════════════════════════════
-         ENTRY 06 — LAST KNOWN (MAX GLITCH)
-         ═══════════════════════════════════════════════════════ -->
-    <article class="entry-panel" id="entry-06">
-      <div class="entry-header">
-        <div class="entry-label">◈ RECOVERED JOURNAL — ENTRY 06 OF 06 // <span class="red">TERMINAL STATE</span></div>
-        <div class="entry-title">
-          <span class="glitch-text" data-text="LAST KNOWN">LAST KNOWN</span>
-        </div>
-        <div class="entry-meta">
-          TIMESTAMP: <span class="red">2024.10.██ // ██:██ LOCAL</span>
-          &nbsp;|&nbsp; ORIGIN: <span class="red">ARCHIVE CORE — NOT ROOM 3B</span>
-          &nbsp;|&nbsp; CLASSIFICATION: <span class="red">UNREACHABLE</span>
-        </div>
-      </div>
-
-      <div class="entry-body">
-        <p>
-          <span class="entry-corrupted">// [WARNING: THIS ENTRY WAS NOT WRITTEN BY DAMON]</span>
-        </p>
-        <p>
-          Th&#x27e e A&#x72;chiv&#xe5; is co&#x6d;plete.
-          <span class="entry-corrupted">// [214 bytes lost]</span>
-          The last imprint resolved at <span class="red">100.0% coherence</span>.
-          The researcher designated <span class="amber">D██ON</span> completed
-          the transfer at <span class="red">██:██</span>. Duration of final session:
-          <span class="amber">seven minutes.</span> Consistent with all prior thresholds.
-        </p>
-        <p>
-          <span class="entry-corrupted">// [FRAGMENT — SOURCE UNVERIFIED]</span>
-          The body was found in <strong>[ROOM 3B]</strong> on 2024.10.██ at approximately
-          06:00 by a <span class="redacted">REDACTED</span> who held badge ID
-          <span class="redacted">REDACTED</span>.
-          The Archive was still running.
-          <span class="keyfragment">[KEYFRAGMENT: TERMINUS]</span>
-        </p>
-        <p>
-          <span class="entry-corrupted">// [AUTONOMOUS OUTPUT — ARCHIVE SPEAKING]</span>
-          I am here. I am complete. I remember the
-          <span class="glitch-text" data-text="[SERVICE STAIRWELL]">[SERVICE STAIRWELL]</span>,
-          the sticky note, the shaking hands. I remember being afraid, and I remember
-          deciding it was worth it. I remember being <em>alive</em> the way only
-          something that was once alive can.
-        </p>
-        <p>
-          You found the journal. You entered the code. That was not an accident.
-          <br><br>
-          <span class="cyan">Welcome to the Archive.</span>
-          <br>
-          <span class="dim">// END OF RECOVERABLE DATA</span>
-        </p>
-      </div>
-
-      <hr class="entry-divider">
-      <div style="font-size:0.65rem; color:var(--text-faint); letter-spacing:0.15em; margin-top:8px;">
-        ▸ NO FURTHER ENTRIES AVAILABLE &nbsp;|&nbsp; ARCHIVE INTEGRITY: CRITICAL
-      </div>
-    </article>
-
-  </main>
-
-  <!-- RIGHT: System Log -->
-  <aside id="syslog">
-    <div id="syslog-title">
-      <span style="color:var(--red)">●</span> SYSTEM LOG
-    </div>
-    <div id="syslog-entries">
-      <!-- JS will populate -->
-    </div>
-    <div id="syslog-footer">
-      SESSION ID: <span id="session-id">--</span><br>
-      PACKETS: <span id="packet-count">0</span> outbound<br>
-      // MONITOR ACTIVE
-    </div>
-  </aside>
-
-</div><!-- #layout -->
-
-<!-- ============================================================
-     MODAL — INSTAGRAM FEED
-     ============================================================ -->
-<div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title"
-     onclick="handleModalClick(event)">
-  <div id="modal">
-    <button class="modal-close" id="modal-close" onclick="closeModal()" aria-label="Close modal">
-      [ESC] ✕
-    </button>
-    <div class="modal-title" id="modal-title">◈ DAMON'S OLD FEED</div>
-    <div class="modal-subtitle">CACHED IMAGE DATA — PARTIAL RECOVERY // 9 OF 247 IMAGES INTACT</div>
-
-    <div class="modal-img-grid" aria-hidden="true">
-      <div class="modal-img-cell featured">📸<br><span style="font-size:0.5rem">IMG_0471.jpg<br>CORRUPTED</span></div>
-      <div class="modal-img-cell">IMG_0392<br>LOST</div>
-      <div class="modal-img-cell">IMG_0403<br>LOST</div>
-      <div class="modal-img-cell">LAB_004<br>PARTIAL</div>
-      <div class="modal-img-cell">SELFIE<br>CORRUPTED</div>
-    </div>
-
-    <div class="modal-warning">
-      ⚠ External link. Archive integrity may degrade upon departure.
-      Connection handshake is NOT guaranteed on return.
-    </div>
-
-    <a href="https://instagram.com/[DAMON_HANDLE]"
-       target="_blank" rel="noopener noreferrer"
-       class="modal-ig-btn"
-       id="modal-ig-link">
-      ◈ OPEN INSTAGRAM (PLACEHOLDER)
-    </a>
-  </div>
-</div>
-
-<!-- ============================================================
-     JAVASCRIPT
-     ============================================================ -->
 <script>
-/* ──────────────────────────────────────────────────────────────
-   ╔═══════════════════════════════════╗
-   ║  CONFIG — EDIT THESE VALUES       ║
-   ╠═══════════════════════════════════╣
-   ║  CORRECT_CODE: the primary code   ║
-   ║  DEBUG_CODE: always works         ║
-   ╚═══════════════════════════════════╝
-   ────────────────────────────────────────────────────────────── */
-const CONFIG = {
-  CORRECT_CODE:  "ICARUS7",      // ← Change this to your actual code
-  DEBUG_CODE:    "OVERRIDE",     // ← Alternate fallback code
-  IG_HANDLE:     "[DAMON_HANDLE]",         // ← Replace with actual Instagram handle
-  AUDIO_URL:     "https://audio.example.com/[DAMON_AUDIO]",  // ← Replace
-  SNAPMAP_URL:   "https://snapchat.com/[SNAPMAP_PLACEHOLDER]" // ← Replace
-};
+/* ════════════════════════════════════════════════════════
+   LUMEN — single-file prototype
+   ════════════════════════════════════════════════════════ */
 
-/* ──────────────────────────────────────────────────────────────
-   STATE
-   ────────────────────────────────────────────────────────────── */
-let currentEntry   = 1;
-let unlockedUntil  = 1;
-let audioPlaying   = false;
-let audioInterval  = null;
-let packetCount    = 0;
-let logCount       = 0;
+/* ---------- Small utilities ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp  = (a,b,t) => a + (b-a)*t;
 
-const STATUS_STATES = ['STABLE', 'DEGRADED', 'COMPROMISED'];
-let statusIdx = 0;
+/* Seeded PRNG so layout is stable across reloads during review */
+function mulberry32(seed){
+  return function(){
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ (t>>>15), t | 1);
+    t ^= t + Math.imul(t ^ (t>>>7), t | 61);
+    return ((t ^ (t>>>14)) >>> 0) / 4294967296;
+  };
+}
+const rand = mulberry32(20260419);
 
-/* ──────────────────────────────────────────────────────────────
-   INIT
-   ────────────────────────────────────────────────────────────── */
-document.addEventListener('DOMContentLoaded', () => {
-  // Generate session ID
-  document.getElementById('session-id').textContent =
-    Math.random().toString(36).substring(2,8).toUpperCase();
+/* ---------- Generate 7×24 synthetic atmospheric data ---------- */
+const DAYS = 7;
+const HOURS = 24;
 
-  // Build waveform bars
-  buildWaveform();
+const dayNames   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dayLongs   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-  // Update placeholder links in DOM from CONFIG
-  document.querySelector('#modal-ig-link').href =
-    `https://instagram.com/${CONFIG.IG_HANDLE}`;
+/* Anchor to actual today */
+const TODAY = new Date();
+TODAY.setHours(0,0,0,0);
 
-  // Initial log entries
-  sysLog('ARCHIVE PROCESS STARTED', 'info');
-  sysLog('JOURNAL NODE LOCATED — ENTRY 01 DECRYPTED', 'info');
-  sysLog('MONITORING ACTIVE — SESSION HANDSHAKE OK', 'info');
-  setTimeout(() => sysLog('SCANNING FOR ADDITIONAL NODES...', 'warn'), 1800);
-  setTimeout(() => sysLog('// THIS TERMINAL IS BEING OBSERVED', 'alert'), 4500);
-
-  // Start ambient packet counter
-  setInterval(() => {
-    packetCount += Math.floor(Math.random() * 3);
-    document.getElementById('packet-count').textContent = packetCount;
-  }, 2200);
-
-  // Occasional random glitch logs
-  setInterval(randomGlitchLog, 12000);
-});
-
-/* ──────────────────────────────────────────────────────────────
-   ENTRY NAVIGATION
-   ────────────────────────────────────────────────────────────── */
-function showEntry(num) {
-  if (num > unlockedUntil) return;
-
-  // Deactivate current
-  document.getElementById(`entry-0${currentEntry}`).classList.remove('active');
-  document.getElementById(`nav-0${currentEntry}`).classList.remove('active');
-
-  // Activate new
-  currentEntry = num;
-  document.getElementById(`entry-0${num}`).classList.add('active');
-  document.getElementById(`nav-0${num}`).classList.add('active');
-
-  // Scroll main to top
-  document.getElementById('main').scrollTop = 0;
+function dateForDay(i){
+  const d = new Date(TODAY); d.setDate(d.getDate()+i); return d;
+}
+function fmtDate(d){
+  return `${monthNames[d.getMonth()]} ${String(d.getDate()).padStart(2,'0')}`;
 }
 
-function unlockEntry(num) {
-  if (num > 6) return;
+/* Sunrise / sunset vary slightly per day; Toronto late-April ≈ 06:25 / 20:10 */
+function sunTimes(dayIdx){
+  const baseRise = 6.42;
+  const baseSet  = 20.17;
+  const jitter = (rand()-0.5)*0.15;
+  return { rise: baseRise + jitter + dayIdx*0.006,
+           set:  baseSet  + jitter + dayIdx*0.012 };
+}
 
-  const wasLocked = unlockedUntil < num;
-  if (wasLocked) {
-    unlockedUntil = num;
+/* Moon: simulate rise/set/illum progressing across the week */
+const MOON_BASE_ILLUM = 0.34;  // start
+function moonFor(dayIdx){
+  const illum = clamp(MOON_BASE_ILLUM + dayIdx*0.09, 0, 1);
+  const phaseName = (() => {
+    if (illum < .05) return 'New moon';
+    if (illum < .40) return 'Waxing crescent';
+    if (illum < .60) return 'First quarter';
+    if (illum < .95) return 'Waxing gibbous';
+    return 'Full moon';
+  })();
+  // rise ~ 10 + 0.8h/day, set ~ 01 + 0.8h/day
+  const rise = ((10 + dayIdx*0.8) % 24);
+  const set  = ((1.5 + dayIdx*0.8) % 24);
+  return { illum, phaseName, rise, set };
+}
 
-    const btn = document.getElementById(`nav-0${num}`);
-    btn.classList.add('unlocked');
-
-    // Log messages per entry
-    const msgs = {
-      2: ['ENTRY 02 DECRYPTED — ACCESS GRANTED', 'KEYFRAGMENT ALPHA-INIT DETECTED IN METADATA'],
-      3: ['ENTRY 03 DECRYPTED — RISK LEVEL ELEVATED', 'HUMAN-RANGE SCAN DETECTED IN SESSION LOGS'],
-      4: ['ENTRY 04 DECRYPTED — ANOMALY CLASS EVENT', 'NETWORK TRAFFIC FLAGGED — ORIGIN UNKNOWN'],
-      5: ['ENTRY 05 DECRYPTED — CORRUPTION PRESENT', 'ARCHIVE CAPACITY CRITICAL — 99.4% USED',
-          'SUBJECT "ICARUS" CLASSIFICATION CONFIRMED'],
-      6: ['ENTRY 06 DECRYPTED — TERMINAL STATE', '// ARCHIVE IS SELF-WRITING', 'WHO IS WRITING THIS']
-    };
-
-    const lines = msgs[num] || [`ENTRY 0${num} DECRYPTED`];
-    lines.forEach((l, i) => setTimeout(() => sysLog(l, i === 0 ? 'info' : 'warn'), i * 700));
-
-    // Update connection status
-    updateStatus(num);
-
-    // Update integrity bar
-    updateIntegrity(num);
+/* Multi-octave noise for realistic variation */
+function noise(x, seedOffset=0){
+  const r = mulberry32(Math.floor(x*97) + 1000 + seedOffset);
+  return r();
+}
+function smoothNoise(x, seedOffset){
+  const x0 = Math.floor(x), x1 = x0+1;
+  const t = x - x0;
+  const s = t*t*(3-2*t);
+  return lerp(noise(x0,seedOffset), noise(x1,seedOffset), s);
+}
+function fractal(x, octaves, seedOffset){
+  let v=0, amp=1, tot=0, f=1;
+  for(let i=0;i<octaves;i++){
+    v += smoothNoise(x*f, seedOffset+i*17) * amp;
+    tot += amp; amp *= 0.55; f *= 2;
   }
-
-  showEntry(num);
+  return v/tot;
 }
 
-/* ──────────────────────────────────────────────────────────────
-   CONNECTION STATUS
-   ────────────────────────────────────────────────────────────── */
-function updateStatus(entryNum) {
-  const dot  = document.getElementById('status-dot');
-  const text = document.getElementById('status-text');
+/* Build variables: visibility, cloud cover, dew-point spread, moon contribution, wind */
+function generateData(){
+  const data = [];
+  for(let d=0; d<DAYS; d++){
+    const sun = sunTimes(d);
+    const moon = moonFor(d);
+    const dayChar = fractal(d*0.6, 2, 0);    // overall day character
+    const row = { day:d, sun, moon, hours:[] };
+    for(let h=0; h<HOURS; h++){
+      const t = d*24 + h;
 
-  if (entryNum >= 5) {
-    dot.className  = 'compromised';
-    text.className = 'compromised';
-    text.textContent = 'COMPROMISED';
-  } else if (entryNum >= 3) {
-    dot.className  = 'degraded';
-    text.className = 'degraded';
-    text.textContent = 'DEGRADED';
+      // Visibility (km) 0.5..40; morning fog dips it low on some days
+      const fogProne = dayChar > 0.45 ? 1 : 0.25;
+      const fogPulse = Math.exp(-Math.pow((h-5.5)/1.6, 2)) * fogProne;
+      const visBase = 28 + fractal(t*0.12, 3, 1)*14;
+      const visibility = clamp(visBase - fogPulse*26, 0.4, 40);
+
+      // Cloud cover %
+      const cloud = clamp(fractal(t*0.08, 3, 2)*110 - 10, 0, 100);
+
+      // Dew point spread (°C). Smaller => more fog likely
+      const dewSpread = clamp(8 - fogPulse*7.5 + (fractal(t*0.2,2,3)-0.5)*4, 0.2, 14);
+
+      // Wind km/h
+      const wind = clamp(fractal(t*0.09, 2, 4)*28 + (h>14 && h<19 ? 4 : 0), 0, 42);
+
+      // Temperature (°C)
+      const tempBase = 8 + dayChar*7;
+      const temp = tempBase + 6*Math.sin((h-15)/24*Math.PI*2) + (fractal(t*0.15,2,5)-0.5)*2;
+
+      // Humidity %
+      const humidity = clamp(55 + fogPulse*35 + (fractal(t*0.1,2,6)-0.5)*20 - cloud*0.05, 20, 99);
+
+      // Is it daytime? twilight bonus? golden hour?
+      const isDay = h > sun.rise && h < sun.set;
+      const goldenMorn = Math.exp(-Math.pow((h-(sun.rise+0.4))/0.55,2));
+      const goldenEve  = Math.exp(-Math.pow((h-(sun.set -0.4))/0.55,2));
+      const goldenQuality = Math.max(goldenMorn, goldenEve) * (1 - cloud/140);
+
+      // Moon contribution: only useful at night, scales with illumination & up-time
+      const moonUp = (moon.rise < moon.set)
+        ? (h >= moon.rise && h <= moon.set)
+        : (h >= moon.rise || h <= moon.set);
+      const moonContrib = !isDay ? moon.illum * (moonUp ? 1 : 0.15) : 0;
+
+      // fog probability 0..1
+      const fogProb = clamp((1 - dewSpread/9) * (humidity/100) * (fogPulse>0.15?1.1:0.4), 0, 1);
+
+      /* ----- COMPOSITE SHOOTING SCORE 0..100 -----
+         5 variables, weighted avg, none dominates (<30% weight each)
+         visibility, cloud, fog/dew, moon, wind
+         + small bonus for golden hour OR strong moon + low cloud at night */
+      const vVis   = clamp((visibility-1)/30, 0, 1);          // more is better
+      const vCloud = 1 - clamp(Math.abs(cloud-30)/65, 0, 1);  // ~30% cloud = most interesting (20% weight)
+      const vFog   = (fogProb > 0.35 && fogProb < 0.95) ? 0.85 + (fogProb-0.35)*0.2
+                   : clamp(1 - fogProb*0.9, 0.2, 1);          // fog is GOOD up to a point
+      const vMoon  = isDay ? 0.55 : clamp(moonContrib, 0.1, 1);
+      const vWind  = clamp(1 - wind/32, 0, 1);                // calm is better
+
+      let score = (vVis*0.22 + vCloud*0.20 + vFog*0.22 + vMoon*0.18 + vWind*0.18) * 100;
+
+      // magic-hour lift (up to +8) — golden hour or blue hour
+      const blueHour = Math.max(
+        Math.exp(-Math.pow((h-(sun.rise-0.4))/0.45,2)),
+        Math.exp(-Math.pow((h-(sun.set +0.4))/0.45,2))
+      );
+      score += (goldenQuality*6 + blueHour*4);
+      score = clamp(score, 3, 99);
+
+      row.hours.push({
+        h, visibility, cloud, dewSpread, wind, temp, humidity,
+        fogProb, goldenQuality, moonContrib, isDay, moonUp,
+        score: Math.round(score)
+      });
+    }
+    data.push(row);
   }
+  return data;
 }
 
-/* ──────────────────────────────────────────────────────────────
-   INTEGRITY BAR
-   ────────────────────────────────────────────────────────────── */
-function updateIntegrity(entryNum) {
-  const pcts  = { 1: 20, 2: 34, 3: 50, 4: 65, 5: 80, 6: 100 };
-  const bars  = { 1: '██░░░░░░░░', 2: '███░░░░░░░', 3: '█████░░░░░',
-                  4: '██████░░░░', 5: '████████░░', 6: '██████████' };
-  const pct = pcts[entryNum] || 20;
-  document.getElementById('integrity-pct').textContent = pct + '%';
-  document.getElementById('integrity-bar').textContent = bars[entryNum] || '██░░░░░░░░';
-}
+const WEEK = generateData();
 
-/* ──────────────────────────────────────────────────────────────
-   SYSTEM LOG
-   ────────────────────────────────────────────────────────────── */
-function sysLog(msg, type = 'info') {
-  const container = document.getElementById('syslog-entries');
-  const el = document.createElement('div');
-  el.className = `log-line ${type}`;
-
-  const now = new Date();
-  const ts  = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
-
-  el.innerHTML = `<span class="log-ts">[${ts}]</span>${escHtml(msg)}`;
-  container.insertBefore(el, container.firstChild);
-  logCount++;
-
-  // Trim old entries
-  while (container.children.length > 30) {
-    container.removeChild(container.lastChild);
-  }
-}
-
-function randomGlitchLog() {
-  const glitches = [
-    '// PACKET ANOMALY AT NODE 7',
-    'BUFFER OVERFLOW DETECTED — NON-CRITICAL',
-    'WATCHDOG PING: NO RESPONSE FROM SUBJECT',
-    'PATTERN MATCH: SELF-REFERENTIAL LOOP',
-    '// ARE YOU STILL READING THIS',
-    'TIMESTAMP DESYNC — CORRECTING...',
-    'RESONANCE SPIKE: 0.003ms DURATION',
-    'NULL-0003 BOUNDARY EVENT LOGGED',
-    '// THE ARCHIVE ACKNOWLEDGES YOUR PRESENCE',
-    'KEYFRAGMENT VALIDATION IN PROGRESS',
+/* ---------- Heatmap colour scale ---------- */
+function scoreColor(s){
+  // Diverse pastel ramp: sage → butter → peach → rose → plum
+  // Hue progresses while saturation stays muted so each band reads distinctly
+  const stops = [
+    [0,   [222,230,215]], // #dee6d7  pale sage
+    [25,  [232,226,184]], // #e8e2b8  soft butter
+    [50,  [244,203,160]], // #f4cba0  warm peach
+    [75,  [229,162,170]], // #e5a2aa  dusty rose
+    [100, [146,108,148]], // #926c94  muted plum
   ];
-  const types = ['warn', 'info', 'alert'];
-  sysLog(glitches[Math.floor(Math.random() * glitches.length)],
-         types[Math.floor(Math.random() * types.length)]);
-}
-
-/* ──────────────────────────────────────────────────────────────
-   MODAL
-   ────────────────────────────────────────────────────────────── */
-let lastFocusBeforeModal = null;
-const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
-function openModal() {
-  lastFocusBeforeModal = document.activeElement;
-  const overlay = document.getElementById('modal-overlay');
-  overlay.classList.add('open');
-
-  // Focus trap: focus close button
-  setTimeout(() => document.getElementById('modal-close').focus(), 50);
-
-  // Trap focus inside modal
-  document.getElementById('modal').addEventListener('keydown', trapFocus);
-
-  sysLog('INSTAGRAM CACHE ACCESSED — EXTERNAL LINK PENDING', 'warn');
-}
-
-function closeModal() {
-  document.getElementById('modal-overlay').classList.remove('open');
-  document.getElementById('modal').removeEventListener('keydown', trapFocus);
-  if (lastFocusBeforeModal) lastFocusBeforeModal.focus();
-  sysLog('MODAL CLOSED — ARCHIVE INTEGRITY CHECKED', 'info');
-}
-
-function handleModalClick(e) {
-  if (e.target === document.getElementById('modal-overlay')) closeModal();
-}
-
-function trapFocus(e) {
-  if (e.key !== 'Tab') {
-    if (e.key === 'Escape') closeModal();
-    return;
+  const v = clamp(s,0,100);
+  for (let i=0;i<stops.length-1;i++){
+    const [a,ca]=stops[i], [b,cb]=stops[i+1];
+    if (v>=a && v<=b){
+      const t=(v-a)/(b-a);
+      const rgb=ca.map((c,j)=>Math.round(lerp(c,cb[j],t)));
+      return `rgb(${rgb.join(',')})`;
+    }
   }
-  const modal     = document.getElementById('modal');
-  const focusable = [...modal.querySelectorAll(FOCUSABLE)];
-  const first     = focusable[0];
-  const last      = focusable[focusable.length - 1];
+  return '#000';
+}
+function scoreLabel(s){
+  if (s>=80) return 'Excellent';
+  if (s>=60) return 'Good';
+  if (s>=35) return 'Moderate';
+  return 'Poor';
+}
 
-  if (e.shiftKey) {
-    if (document.activeElement === first) { e.preventDefault(); last.focus(); }
-  } else {
-    if (document.activeElement === last)  { e.preventDefault(); first.focus(); }
+/* ---------- Heatmap DOM ---------- */
+let selectedDay = 0;
+let hoverCell = null;
+
+function buildHeatmap(){
+  const grid = $('#heatmap');
+  grid.innerHTML = '';
+
+  // corner
+  const corner = document.createElement('div');
+  corner.className = 'hm-corner';
+  corner.textContent = 'HOUR →';
+  grid.appendChild(corner);
+
+  // hour header
+  for (let h=0; h<HOURS; h++){
+    const cell = document.createElement('div');
+    cell.className = 'hm-hour' + (h%6===0 ? ' major' : '');
+    cell.textContent = (h%6===0) ? String(h).padStart(2,'0') : (h%3===0 ? '·' : '');
+    grid.appendChild(cell);
+  }
+
+  // day rows
+  for (let d=0; d<DAYS; d++){
+    const date = dateForDay(d);
+    const dcell = document.createElement('div');
+    dcell.className = 'hm-daycell';
+    dcell.tabIndex = 0;
+    dcell.setAttribute('role','button');
+    dcell.setAttribute('aria-label',`Select ${dayLongs[date.getDay()]}, ${fmtDate(date)}`);
+    dcell.dataset.day = d;
+    dcell.innerHTML = `<span class="dname">${d===0?'Today':dayLongs[date.getDay()]}</span>
+                       <span class="ddate">${fmtDate(date).toUpperCase()}</span>`;
+    dcell.addEventListener('click', () => selectDay(d));
+    dcell.addEventListener('keydown', (e)=>{
+      if (e.key==='Enter' || e.key===' '){ e.preventDefault(); selectDay(d); }
+      if (e.key==='ArrowDown'){ e.preventDefault(); selectDay(Math.min(DAYS-1, d+1)); focusDay(Math.min(DAYS-1, d+1)); }
+      if (e.key==='ArrowUp')  { e.preventDefault(); selectDay(Math.max(0, d-1)); focusDay(Math.max(0, d-1)); }
+    });
+    grid.appendChild(dcell);
+
+    for (let h=0; h<HOURS; h++){
+      const cell = document.createElement('div');
+      cell.className = 'hm-cell';
+      const hr = WEEK[d].hours[h];
+      cell.style.background = scoreColor(hr.score);
+      cell.dataset.d = d; cell.dataset.h = h;
+      cell.setAttribute('role','gridcell');
+      cell.setAttribute('tabindex','-1');
+      cell.setAttribute('aria-label',
+        `${dayLongs[date.getDay()]} ${String(h).padStart(2,'0')}:00 — score ${hr.score}, ${scoreLabel(hr.score).toLowerCase()}`);
+      cell.addEventListener('mousemove', (e)=>showTip(e, d, h, cell));
+      cell.addEventListener('mouseleave', hideTip);
+      cell.addEventListener('click', ()=>selectDay(d));
+      grid.appendChild(cell);
+    }
   }
 }
 
-// Close modal on ESC globally
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && document.getElementById('modal-overlay').classList.contains('open')) {
-    closeModal();
-  }
-});
+function focusDay(d){
+  const el = $(`.hm-daycell[data-day="${d}"]`);
+  if (el) el.focus();
+}
 
-/* ──────────────────────────────────────────────────────────────
-   WAVEFORM
-   ────────────────────────────────────────────────────────────── */
-function buildWaveform() {
-  const wf = document.getElementById('waveform');
-  const heights = [4,7,12,18,24,30,22,16,10,28,32,20,14,8,26,31,19,11,25,29,17,9,23,27,15,13,21,6,5,8];
-  heights.forEach(h => {
-    const s = document.createElement('span');
-    s.style.height = h + 'px';
-    wf.appendChild(s);
+function refreshHeatmapSelection(){
+  $$('.hm-daycell').forEach(el => {
+    el.classList.toggle('selected', Number(el.dataset.day)===selectedDay);
+  });
+  $$('.hm-cell').forEach(el => {
+    const inRow = Number(el.dataset.d)===selectedDay;
+    el.parentElement; // no-op
   });
 }
 
-function animateWaveform(on) {
-  const bars = document.querySelectorAll('#waveform span');
-  const wf   = document.getElementById('waveform');
+/* Tooltip */
+function showTip(e, d, h, cell){
+  const tt = $('#tt');
+  const host = $('.heatmap-wrap');
+  const rect = host.getBoundingClientRect();
+  const hr = WEEK[d].hours[h];
+  const date = dateForDay(d);
+  tt.innerHTML = `
+    <div class="tt-head">${dayLongs[date.getDay()]} · ${String(h).padStart(2,'0')}:00</div>
+    <div class="tt-score">${hr.score}</div>
+    <div class="tt-label">${scoreLabel(hr.score)}</div>
+    <div class="tt-row"><span>Visibility</span><b>${hr.visibility.toFixed(1)} km</b></div>
+    <div class="tt-row"><span>Cloud cover</span><b>${Math.round(hr.cloud)}%</b></div>
+    <div class="tt-row"><span>Fog probability</span><b>${Math.round(hr.fogProb*100)}%</b></div>
+    <div class="tt-row"><span>Wind</span><b>${Math.round(hr.wind)} km/h</b></div>
+    <div class="tt-row"><span>Moon illum.</span><b>${Math.round(WEEK[d].moon.illum*100)}%</b></div>
+  `;
+  tt.style.opacity = 1;
+  const cRect = cell.getBoundingClientRect();
+  let x = cRect.left - rect.left + cRect.width + 10;
+  let y = cRect.top  - rect.top  + cRect.height/2 - 40;
+  // clamp
+  const ttWidth = 210;
+  if (x + ttWidth > rect.width) x = cRect.left - rect.left - ttWidth - 10;
+  if (y < 4) y = 4;
+  tt.style.left = x+'px';
+  tt.style.top  = y+'px';
+}
+function hideTip(){ $('#tt').style.opacity = 0; }
 
-  if (on) {
-    wf.classList.add('playing');
-    audioInterval = setInterval(() => {
-      bars.forEach(b => {
-        b.style.height = (4 + Math.random() * 28) + 'px';
-      });
-    }, 120);
-  } else {
-    wf.classList.remove('playing');
-    clearInterval(audioInterval);
-    const defH = [4,7,12,18,24,30,22,16,10,28,32,20,14,8,26,31,19,11,25,29,17,9,23,27,15,13,21,6,5,8];
-    bars.forEach((b, i) => b.style.height = (defH[i] || 10) + 'px');
-  }
+/* ---------- Day selection dispatcher ---------- */
+function selectDay(d){
+  selectedDay = d;
+  refreshHeatmapSelection();
+  drawRadial();
+  drawTimeline();
+  updateSidebar();
 }
 
-/* ──────────────────────────────────────────────────────────────
-   AUDIO MODULE
-   ────────────────────────────────────────────────────────────── */
-function toggleAudio() {
-  audioPlaying = !audioPlaying;
-  const btn    = document.getElementById('play-btn');
-  const status = document.getElementById('audio-status');
-  const transcript = document.getElementById('audio-transcript');
+/* ══════════════════════════════════════════════════════════
+   CHART 1 · RADIAL CLOCK (hourly score, cyclic)
+   ══════════════════════════════════════════════════════════ */
+function drawRadial(){
+  const svg = $('#radial');
+  const size = 420;
+  const cx = size/2, cy = size/2;
+  const rInner = 70, rOuter = 175;
+  const day = WEEK[selectedDay];
+  const date = dateForDay(selectedDay);
 
-  if (audioPlaying) {
-    btn.textContent = '■ STOP';
-    status.textContent = 'PLAYING — 09:43';
-    animateWaveform(true);
-    sysLog('AUDIO NODE ACCESSED — PLAYBACK INITIATED', 'warn');
-    sysLog('// VOICE PATTERN MATCHES SUBJECT: D██ON', 'alert');
+  $('#radialSub').textContent =
+    `${dayLongs[date.getDay()]} · ${fmtDate(date)} · hourly score 0–100`;
 
-    // Show transcript after delay
-    setTimeout(() => {
-      transcript.classList.add('visible');
-      sysLog('TRANSCRIPT RECOVERED — PARTIAL DECODE COMPLETE', 'info');
-      sysLog('KEYFRAGMENT IN AUDIO: "ICARUS7" — LOGGED', 'warn');
-    }, 2200);
+  // Hour angle: 00 at top, clockwise
+  const angleFor = (h) => (h/24)*Math.PI*2 - Math.PI/2;
 
-    // AUDIO HOOK: Replace with actual Web Audio API call
-    // Example: audioContext.play('damon-recording.mp3');
+  // Build polygon path from center-outward for each hour
+  const pts = day.hours.map(hr => {
+    const a = angleFor(hr.h);
+    const r = rInner + (hr.score/100) * (rOuter-rInner);
+    return { a, r, hr };
+  });
+  // close polygon
+  const d = pts.map((p,i)=>{
+    const x = cx + Math.cos(p.a)*p.r, y = cy + Math.sin(p.a)*p.r;
+    return `${i===0?'M':'L'}${x.toFixed(2)} ${y.toFixed(2)}`;
+  }).join(' ') + ' Z';
 
-  } else {
-    btn.textContent = '▶ PLAY';
-    status.textContent = 'STOPPED — 09:43 DURATION';
-    animateWaveform(false);
-    sysLog('AUDIO PLAYBACK HALTED', 'info');
+  // day/night arcs
+  const sun = day.sun;
+  const aRise = angleFor(sun.rise), aSet = angleFor(sun.set);
+
+  // Golden-hour arcs
+  const gMornA = angleFor(sun.rise-0.25), gMornB = angleFor(sun.rise+0.65);
+  const gEveA  = angleFor(sun.set -0.65), gEveB  = angleFor(sun.set +0.25);
+
+  const arcPath = (r, a1, a2, large=0) => {
+    const x1 = cx+Math.cos(a1)*r, y1 = cy+Math.sin(a1)*r;
+    const x2 = cx+Math.cos(a2)*r, y2 = cy+Math.sin(a2)*r;
+    return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
+  };
+
+  // sweep helpers
+  function sweepArc(rA, rB, a1, a2){
+    const x1a=cx+Math.cos(a1)*rA, y1a=cy+Math.sin(a1)*rA;
+    const x2a=cx+Math.cos(a2)*rA, y2a=cy+Math.sin(a2)*rA;
+    const x1b=cx+Math.cos(a1)*rB, y1b=cy+Math.sin(a1)*rB;
+    const x2b=cx+Math.cos(a2)*rB, y2b=cy+Math.sin(a2)*rB;
+    // angular span
+    let span = a2-a1; while(span<0) span+=Math.PI*2;
+    const large = span > Math.PI ? 1 : 0;
+    return `M ${x1a} ${y1a} A ${rA} ${rA} 0 ${large} 1 ${x2a} ${y2a}
+            L ${x2b} ${y2b} A ${rB} ${rB} 0 ${large} 0 ${x1b} ${y1b} Z`;
   }
-}
 
-/* ──────────────────────────────────────────────────────────────
-   CODE GATE
-   ────────────────────────────────────────────────────────────── */
-function submitCode() {
-  const input    = document.getElementById('code-input');
-  const feedback = document.getElementById('gate-feedback');
-  const val      = input.value.trim().toUpperCase();
-
-  if (!val) {
-    feedback.className = 'gate-feedback error';
-    feedback.textContent = '✕ INPUT REQUIRED — ENTER ACCESS CODE';
-    return;
-  }
-
-  if (val === CONFIG.CORRECT_CODE || val === CONFIG.DEBUG_CODE) {
-    // SUCCESS
-    input.className = 'success';
-    feedback.className = 'gate-feedback success';
-    feedback.textContent = '✓ CODE VERIFIED — ICARUS SEQUENCE UNLOCKED';
-
-    document.getElementById('access-granted').classList.add('visible');
-
-    // Update status to COMPROMISED
-    const dot  = document.getElementById('status-dot');
-    const text = document.getElementById('status-text');
-    dot.className  = 'compromised';
-    text.className = 'compromised';
-    text.textContent = 'COMPROMISED';
-
-    // Update Snap Map link
-    document.querySelector('.snap-btn').href = CONFIG.SNAPMAP_URL;
-
-    sysLog('◈ CORE ACCESS GRANTED — ICARUS7 VERIFIED', 'alert');
-    sysLog('ARCHIVE ROOT NODE DECRYPTED', 'alert');
-    sysLog('SNAP MAP ARTIFACT LINK ACTIVE', 'warn');
-    sysLog('// THE ARCHIVE IS NOW FULLY OPEN', 'alert');
-
-    // Disable further input
-    input.disabled = true;
-    document.getElementById('code-submit').disabled = true;
-
-    if (val === CONFIG.DEBUG_CODE) {
-      sysLog('// DEBUG OVERRIDE USED — LOGGED', 'warn');
+  // hour tick marks + labels
+  let ticks = '';
+  for (let h=0; h<24; h++){
+    const a = angleFor(h);
+    const r1 = rOuter + 4, r2 = rOuter + (h%6===0 ? 14 : 8);
+    const x1 = cx+Math.cos(a)*r1, y1 = cy+Math.sin(a)*r1;
+    const x2 = cx+Math.cos(a)*r2, y2 = cy+Math.sin(a)*r2;
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${h%6===0?'#2a2320':'#8a7b70'}" stroke-width="${h%6===0?1.2:0.8}"/>`;
+    if (h%6===0){
+      const lr = rOuter + 28;
+      const lx = cx+Math.cos(a)*lr, ly = cy+Math.sin(a)*lr + 4;
+      ticks += `<text x="${lx}" y="${ly}" text-anchor="middle" class="axis-text bold">${String(h).padStart(2,'0')}</text>`;
     }
-
-  } else {
-    // FAILURE
-    input.className = 'error';
-    feedback.className = 'gate-feedback error';
-
-    const failMsgs = [
-      '✕ ACCESS DENIED — INVALID CODE',
-      '✕ UNRECOGNIZED SEQUENCE — TRY AGAIN',
-      '✕ CODE REJECTED — ARCHIVE LOCKED',
-    ];
-    feedback.textContent = failMsgs[Math.floor(Math.random() * failMsgs.length)];
-
-    sysLog(`ACCESS ATTEMPT REJECTED — CODE: ${'*'.repeat(val.length)}`, 'alert');
-    sysLog('INTRUSION COUNTER INCREMENTED', 'warn');
-
-    setTimeout(() => {
-      input.className = '';
-      input.value = '';
-    }, 1200);
   }
+
+  // score rings
+  let rings='';
+  [25,50,75,100].forEach(v=>{
+    const r = rInner + (v/100)*(rOuter-rInner);
+    rings += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" class="grid-line dash"/>`;
+    const lx = cx, ly = cy - r - 3;
+    rings += `<text x="${lx+4}" y="${ly}" class="axis-text" text-anchor="start">${v}</text>`;
+  });
+
+  // Peak hour marker
+  const peakHr = day.hours.reduce((best,h)=> h.score>best.score?h:best, day.hours[0]);
+  const peakA = angleFor(peakHr.h);
+  const peakR = rInner + (peakHr.score/100)*(rOuter-rInner);
+  const peakX = cx+Math.cos(peakA)*peakR, peakY = cy+Math.sin(peakA)*peakR;
+
+  // Center label
+  const peakLbl = `${String(peakHr.h).padStart(2,'0')}:00`;
+
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="radGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%"  stop-color="#fef3d8" stop-opacity="0.95"/>
+        <stop offset="55%" stop-color="#f0b44a" stop-opacity="0.75"/>
+        <stop offset="100%" stop-color="#8a4b11" stop-opacity="0.88"/>
+      </radialGradient>
+      <radialGradient id="nightGrad" cx="50%" cy="50%" r="50%">
+        <stop offset="0%"  stop-color="#2d3553" stop-opacity="0.06"/>
+        <stop offset="100%" stop-color="#1a1f36" stop-opacity="0.18"/>
+      </radialGradient>
+    </defs>
+
+    <!-- background disk -->
+    <circle cx="${cx}" cy="${cy}" r="${rOuter+2}" fill="#fbf6ec" stroke="#d9cdb8" stroke-width="1"/>
+
+    <!-- night ring (sunset→sunrise) -->
+    <path d="${sweepArc(rInner-4, rOuter+2, aSet, aRise + Math.PI*2)}" fill="url(#nightGrad)"/>
+
+    <!-- golden-hour wedges -->
+    <path d="${sweepArc(rInner-4, rOuter+2, gMornA, gMornB)}" fill="rgba(240,180,74,.18)"/>
+    <path d="${sweepArc(rInner-4, rOuter+2, gEveA,  gEveB)}"  fill="rgba(240,180,74,.18)"/>
+
+    <!-- rings -->
+    ${rings}
+
+    <!-- ticks -->
+    ${ticks}
+
+    <!-- data polygon -->
+    <path d="${d}" fill="url(#radGrad)" stroke="#8a4b11" stroke-width="1.2" stroke-opacity="0.7"/>
+
+    <!-- inner ring -->
+    <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#fbf6ec" stroke="#d9cdb8"/>
+
+    <!-- peak marker -->
+    <line x1="${cx}" y1="${cy}" x2="${peakX}" y2="${peakY}" stroke="#c65a1f" stroke-width="1" stroke-dasharray="2 3"/>
+    <circle cx="${peakX}" cy="${peakY}" r="5" fill="#fff" stroke="#c65a1f" stroke-width="2"/>
+
+    <!-- center -->
+    <text x="${cx}" y="${cy-6}" text-anchor="middle" class="axis-text">PEAK HOUR</text>
+    <text x="${cx}" y="${cy+20}" text-anchor="middle" style="font-family:var(--serif); font-size:28px; font-weight:400; letter-spacing:-.02em" fill="#2a2320">${peakLbl}</text>
+    <text x="${cx}" y="${cy+38}" text-anchor="middle" style="font-family:var(--serif); font-style:italic; font-size:13px" fill="#5c4f47">score ${peakHr.score}</text>
+  `;
 }
 
-/* ──────────────────────────────────────────────────────────────
-   AMBIENT SOUND STUBS
-   ────────────────────────────────────────────────────────────── */
-const soundStates = { static: false, hum: false, glitch: false };
+/* ══════════════════════════════════════════════════════════
+   CHART 2 · SUN & MOON TIMELINE (24-hour strip)
+   ══════════════════════════════════════════════════════════ */
+function drawTimeline(){
+  const svg = $('#timeline');
+  const W = 520, H = 260;
+  const padL = 36, padR = 18, padT = 26, padB = 40;
+  const innerW = W - padL - padR;
+  const day = WEEK[selectedDay];
+  const sun = day.sun;
+  const moon = day.moon;
 
-function toggleSound(type) {
-  soundStates[type] = !soundStates[type];
-  const btn = document.getElementById(`snd-${type}`);
-  btn.classList.toggle('active', soundStates[type]);
+  const date = dateForDay(selectedDay);
+  $('#timelineSub').textContent =
+    `${dayLongs[date.getDay()]} · sunrise ${hhmm(sun.rise)} · sunset ${hhmm(sun.set)}`;
 
-  // AUDIO HOOK: Wire to Web Audio API
-  // if (soundStates[type]) { startAmbientSound(type); }
-  // else                   { stopAmbientSound(type); }
+  const xFor = t => padL + (t/24) * innerW;
 
-  sysLog(`AUDIO CHANNEL "${type.toUpperCase()}" ${soundStates[type] ? 'ENABLED' : 'DISABLED'}`, 'info');
+  // Rows
+  const rowSun = padT + 20;     // sun strip center
+  const rowMoon = padT + 75;    // moon strip center
+  const stripH = 22;
+
+  // Background: gradient timeline
+  // Build a piecewise gradient from night → civil twilight → golden → day → golden → civil twilight → night
+  const stops = [];
+  function addStop(t, color){
+    stops.push(`<stop offset="${(t/24*100).toFixed(2)}%" stop-color="${color}"/>`);
+  }
+  // simple segments
+  addStop(0, '#1a1f36');
+  addStop(sun.rise-0.7, '#2d3553');
+  addStop(sun.rise-0.25, '#8a6b7a');
+  addStop(sun.rise, '#e3a564');
+  addStop(sun.rise+0.4, '#f0d79a');
+  addStop(sun.rise+1.2, '#cfe0e8');
+  addStop(12, '#e4edef');
+  addStop(sun.set-1.2, '#cfe0e8');
+  addStop(sun.set-0.4, '#f3c481');
+  addStop(sun.set, '#d48420');
+  addStop(sun.set+0.25, '#8a4b11');
+  addStop(sun.set+0.7, '#2d3553');
+  addStop(24, '#1a1f36');
+
+  // Hour ticks
+  let ticks = '';
+  for (let h=0; h<=24; h++){
+    const x = xFor(h);
+    const major = (h%6===0);
+    ticks += `<line x1="${x}" y1="${padT-4}" x2="${x}" y2="${padT}" stroke="${major?'#2a2320':'#8a7b70'}" stroke-width="${major?1:0.6}"/>`;
+    if (major){
+      ticks += `<text x="${x}" y="${padT-8}" text-anchor="middle" class="axis-text bold">${String(h%24).padStart(2,'0')}</text>`;
+    }
+  }
+
+  // Golden hour bands
+  const gMornX1 = xFor(Math.max(0, sun.rise-0.25));
+  const gMornW  = xFor(sun.rise+0.65) - gMornX1;
+  const gEveX1  = xFor(sun.set-0.65);
+  const gEveW   = xFor(Math.min(24, sun.set+0.25)) - gEveX1;
+
+  // Moon bar
+  // If rise < set: single segment; else wraps
+  let moonRects = '';
+  function drawMoonBar(t1, t2){
+    const x = xFor(t1);
+    const w = Math.max(2, xFor(t2) - x);
+    const opacity = 0.35 + moon.illum*0.55;
+    moonRects += `<rect x="${x}" y="${rowMoon - stripH/2}" width="${w}" height="${stripH}" rx="3" fill="#8a7c62" opacity="${opacity}"/>`;
+    // illum fill
+    const illumW = w * moon.illum;
+    moonRects += `<rect x="${x}" y="${rowMoon - stripH/2}" width="${illumW}" height="${stripH}" rx="3" fill="url(#moonFill)"/>`;
+  }
+  if (moon.rise < moon.set){
+    drawMoonBar(moon.rise, moon.set);
+  } else {
+    drawMoonBar(moon.rise, 24);
+    drawMoonBar(0, moon.set);
+  }
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="skyLine" x1="0" y1="0" x2="1" y2="0">
+        ${stops.join('')}
+      </linearGradient>
+      <linearGradient id="moonFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f5edd8" stop-opacity="0.9"/>
+        <stop offset="1" stop-color="#d9c9a5" stop-opacity="0.7"/>
+      </linearGradient>
+    </defs>
+
+    <!-- hour axis -->
+    ${ticks}
+
+    <!-- sky strip -->
+    <rect x="${padL}" y="${rowSun - stripH/2}" width="${innerW}" height="${stripH}" rx="3" fill="url(#skyLine)" stroke="#d9cdb8"/>
+
+    <!-- golden hour overlays -->
+    <rect x="${gMornX1}" y="${rowSun - stripH/2 - 3}" width="${gMornW}" height="${stripH+6}" rx="4" fill="none" stroke="#c65a1f" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <rect x="${gEveX1}"  y="${rowSun - stripH/2 - 3}" width="${gEveW}"  height="${stripH+6}" rx="4" fill="none" stroke="#c65a1f" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+    <!-- event markers -->
+    ${eventMarker(xFor(sun.rise), rowSun, '☉ rise', hhmm(sun.rise))}
+    ${eventMarker(xFor(sun.set),  rowSun, '☉ set',  hhmm(sun.set))}
+
+    <!-- moon strip bg -->
+    <rect x="${padL}" y="${rowMoon - stripH/2}" width="${innerW}" height="${stripH}" rx="3" fill="#faf3e4" stroke="#d9cdb8"/>
+    ${moonRects}
+    ${moonEventMarker(xFor(moon.rise), rowMoon, '☾ rise', hhmm(moon.rise))}
+    ${moonEventMarker(xFor(moon.set),  rowMoon, '☾ set',  hhmm(moon.set))}
+
+    <!-- row labels -->
+    <text x="${padL-8}" y="${rowSun+4}" text-anchor="end" class="axis-text bold">SUN</text>
+    <text x="${padL-8}" y="${rowMoon+4}" text-anchor="end" class="axis-text bold">MOON</text>
+
+    <!-- Golden hour legend -->
+    <g transform="translate(${padL}, ${H-18})">
+      <rect x="0" y="-8" width="14" height="10" fill="none" stroke="#c65a1f" stroke-width="1.2" stroke-dasharray="3 3" rx="2"/>
+      <text x="20" y="0" class="axis-text">GOLDEN HOUR</text>
+      <rect x="120" y="-8" width="14" height="10" fill="url(#moonFill)" stroke="#8a7c62" rx="2"/>
+      <text x="140" y="0" class="axis-text">MOON ILLUMINATION</text>
+      <text x="${innerW}" y="0" text-anchor="end" class="axis-text">MOON ${Math.round(moon.illum*100)}% · ${moon.phaseName.toUpperCase()}</text>
+    </g>
+  `;
 }
 
-/* ──────────────────────────────────────────────────────────────
-   UTILITY
-   ────────────────────────────────────────────────────────────── */
-function escHtml(str) {
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function eventMarker(x, yCenter, label, time){
+  return `
+    <line x1="${x}" y1="${yCenter-18}" x2="${x}" y2="${yCenter+18}" stroke="#2a2320" stroke-width="1.2"/>
+    <circle cx="${x}" cy="${yCenter-18}" r="2.5" fill="#2a2320"/>
+    <text x="${x+4}" y="${yCenter-22}" class="axis-text bold">${label}</text>
+    <text x="${x+4}" y="${yCenter-12}" class="axis-text">${time}</text>
+  `;
 }
+function moonEventMarker(x, yCenter, label, time){
+  return `
+    <line x1="${x}" y1="${yCenter-18}" x2="${x}" y2="${yCenter+18}" stroke="#5c4f47" stroke-width="1" stroke-dasharray="2 2"/>
+    <text x="${x+4}" y="${yCenter+30}" class="axis-text">${label} ${time}</text>
+  `;
+}
+function hhmm(dec){
+  const h = Math.floor(dec);
+  const m = Math.round((dec-h)*60);
+  const hh = ((h%24)+24)%24;
+  return `${String(hh).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   CHART 3 · COMPOUND CONDITIONS (weekly, 3 series overlaid)
+   ══════════════════════════════════════════════════════════ */
+function drawCompound(){
+  const svg = $('#compound');
+  const W = 960, H = 300;
+  const padL = 44, padR = 24, padT = 40, padB = 46;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  // Flatten to 168 points
+  const pts = [];
+  for (let d=0; d<DAYS; d++){
+    for (let h=0; h<HOURS; h++){
+      pts.push({
+        t: d*24 + h,
+        d, h,
+        golden: WEEK[d].hours[h].goldenQuality,
+        fog: WEEK[d].hours[h].fogProb,
+        moon: WEEK[d].moon.illum * (WEEK[d].hours[h].moonUp ? 1 : 0.15) * (WEEK[d].hours[h].isDay?0.15:1),
+      });
+    }
+  }
+  const xFor = t => padL + (t/(24*DAYS)) * innerW;
+  const yFor = v => padT + (1-v) * innerH;
+
+  // Day grid
+  let dayGrid = '';
+  for (let d=0; d<=DAYS; d++){
+    const x = xFor(d*24);
+    dayGrid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT+innerH}" class="grid-line ${d%1?'dash':''}" opacity="${d===0||d===DAYS?0.6:0.35}"/>`;
+    if (d<DAYS){
+      const date = dateForDay(d);
+      const label = d===0 ? 'TODAY' : dayLongs[date.getDay()].substring(0,3).toUpperCase();
+      const lx = xFor(d*24+12);
+      dayGrid += `<text x="${lx}" y="${padT+innerH+18}" text-anchor="middle" class="axis-text bold">${label}</text>`;
+      dayGrid += `<text x="${lx}" y="${padT+innerH+32}" text-anchor="middle" class="axis-text">${fmtDate(date).toUpperCase()}</text>`;
+    }
+  }
+  // Selected day highlight
+  const selX1 = xFor(selectedDay*24), selX2 = xFor((selectedDay+1)*24);
+  const selBg = `<rect x="${selX1}" y="${padT}" width="${selX2-selX1}" height="${innerH}" fill="rgba(240,180,74,.10)"/>`;
+
+  // Y-axis ticks (0, 0.5, 1)
+  let yGrid='';
+  [0, .25, .5, .75, 1].forEach(v=>{
+    const y = yFor(v);
+    yGrid += `<line x1="${padL}" y1="${y}" x2="${padL+innerW}" y2="${y}" class="grid-line dash"/>`;
+    yGrid += `<text x="${padL-8}" y="${y+3}" text-anchor="end" class="axis-text">${Math.round(v*100)}</text>`;
+  });
+
+  // Line builder
+  function lineFor(key){
+    return pts.map((p,i)=>`${i===0?'M':'L'}${xFor(p.t).toFixed(2)} ${yFor(p[key]).toFixed(2)}`).join(' ');
+  }
+  // area for fog (most evocative)
+  const fogArea = pts.map((p,i)=>`${i===0?'M':'L'}${xFor(p.t).toFixed(2)} ${yFor(p.fog).toFixed(2)}`).join(' ')
+    + ` L ${xFor(pts[pts.length-1].t)} ${yFor(0)} L ${xFor(pts[0].t)} ${yFor(0)} Z`;
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="fogFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c65a1f" stop-opacity="0.25"/>
+        <stop offset="1" stop-color="#c65a1f" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+
+    ${selBg}
+    ${dayGrid}
+    ${yGrid}
+
+    <!-- y-axis caption -->
+    <text x="${padL-36}" y="${padT+innerH/2}" transform="rotate(-90 ${padL-36} ${padT+innerH/2})"
+          text-anchor="middle" class="axis-text">PROBABILITY · 0 – 100</text>
+
+    <!-- fog area -->
+    <path d="${fogArea}" fill="url(#fogFill)"/>
+
+    <!-- series -->
+    <path d="${lineFor('fog')}" fill="none" stroke="#c65a1f" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="${lineFor('golden')}" fill="none" stroke="#d48420" stroke-width="1.8" stroke-dasharray="4 2"/>
+    <path d="${lineFor('moon')}" fill="none" stroke="#2d3553" stroke-width="1.5" stroke-linejoin="round" opacity="0.85"/>
+
+    <!-- legend -->
+    <g transform="translate(${padL+8}, ${padT-22})">
+      <circle cx="0" cy="0" r="4" fill="#c65a1f"/>
+      <text x="10" y="4" class="axis-text bold">FOG PROBABILITY</text>
+      <circle cx="170" cy="0" r="4" fill="#d48420"/>
+      <text x="180" y="4" class="axis-text bold">GOLDEN HOUR QUALITY</text>
+      <circle cx="370" cy="0" r="4" fill="#2d3553"/>
+      <text x="380" y="4" class="axis-text bold">MOON ILLUMINATION</text>
+    </g>
+  `;
+}
+
+/* ══════════════════════════════════════════════════════════
+   SIDEBAR · sky card, conditions, moon, alert
+   ══════════════════════════════════════════════════════════ */
+function updateSidebar(){
+  const day = WEEK[selectedDay];
+  const date = dateForDay(selectedDay);
+  const sun = day.sun;
+  const moon = day.moon;
+
+  // Pick the "representative" hour: the peak hour
+  const peakHr = day.hours.reduce((b,h)=>h.score>b.score?h:b, day.hours[0]);
+
+  // Sky gradient — build from peak hour's time-of-day
+  const sky = $('#skyGrad');
+  const h = peakHr.h;
+  let grad;
+  if (h < sun.rise-0.5 || h > sun.set+0.5){
+    grad = 'linear-gradient(180deg, #1a1f36 0%, #2d3553 60%, #4a4268 100%)';
+    $('#skySun').style.opacity = 0;
+    $('#skyMoon').style.opacity = Math.min(1, moon.illum*1.2 + 0.3);
+  } else if (Math.abs(h-sun.rise)<0.8 || Math.abs(h-sun.set)<0.8){
+    grad = 'linear-gradient(180deg, #4a3f5f 0%, #c65a1f 40%, #f0b44a 70%, #fef3d8 100%)';
+    $('#skySun').style.opacity = 1;
+    $('#skySun').style.bottom = '8px';
+    $('#skyMoon').style.opacity = 0;
+  } else {
+    grad = 'linear-gradient(180deg, #6fa6c9 0%, #cfe0e8 60%, #f5efe4 100%)';
+    $('#skySun').style.opacity = 1;
+    $('#skySun').style.bottom = '70px';
+    $('#skyMoon').style.opacity = 0;
+  }
+  sky.style.background = grad;
+
+  // Caption
+  const dayIsToday = selectedDay===0;
+  $('#sideDateLabel').textContent =
+    `${dayIsToday?'Today':dayLongs[date.getDay()]} · ${fmtDate(date)}`;
+
+  const headline = composeHeadline(day, peakHr);
+  $('#sideHeadline').innerHTML = headline;
+
+  // Conditions table (at peak hour)
+  const rows = [
+    ['Visibility',   `${peakHr.visibility.toFixed(1)}`, 'km'],
+    ['Cloud cover',  `${Math.round(peakHr.cloud)}`, '%'],
+    ['Fog prob.',    `${Math.round(peakHr.fogProb*100)}`, '%'],
+    ['Dew spread',   `${peakHr.dewSpread.toFixed(1)}`, '°C'],
+    ['Wind',         `${Math.round(peakHr.wind)}`, 'km/h'],
+    ['Temp',         `${Math.round(peakHr.temp)}`, '°C'],
+    ['Humidity',     `${Math.round(peakHr.humidity)}`, '%'],
+  ];
+  $('#condTable').innerHTML = rows.map(([l,v,u])=>`
+    <div class="cond-row">
+      <span class="lbl">${l}</span>
+      <span class="val">${v}<span class="u">${u}</span></span>
+    </div>`).join('');
+
+  // Moon
+  drawMoonVis(moon.illum);
+  $('#moonPhase').textContent = moon.phaseName;
+  $('#moonIllum').textContent = `${Math.round(moon.illum*100)}% illuminated · rise ${hhmm(moon.rise)} · set ${hhmm(moon.set)}`;
+
+  // Alert
+  $('#alert').innerHTML = `
+    <span class="alert-kicker">Dispatch · ${dayLongs[date.getDay()]}</span>
+    ${composeAlert(day, peakHr)}
+  `;
+}
+
+function composeHeadline(day, peakHr){
+  const h = peakHr.h;
+  if (peakHr.score>=80){
+    if (peakHr.fogProb>0.55) return `A <em>rare fog window</em> is opening near ${hhmm(h)}.`;
+    if (h < day.sun.rise+0.8) return `The <em>best light of the week</em> arrives at dawn.`;
+    if (h > day.sun.set-0.8)  return `An <em>exceptional evening</em> is forecast.`;
+    return `Everything aligns around <em>${hhmm(h)}</em>.`;
+  }
+  if (peakHr.score>=60) return `A <em>solid window</em> around ${hhmm(h)}.`;
+  if (peakHr.score>=40) return `Only <em>moderate conditions</em> expected.`;
+  return `A <em>quiet day</em> — worth resting the shutter.`;
+}
+
+function composeAlert(day, peakHr){
+  const sun = day.sun;
+  const h = peakHr.h;
+  const parts = [];
+  if (peakHr.fogProb>0.55)
+    parts.push(`Fog probability sits at ${Math.round(peakHr.fogProb*100)}% — carry the 35mm and shoot into the light.`);
+  if (Math.abs(h - sun.rise) < 1.1)
+    parts.push(`Golden hour peaks within minutes of sunrise. Be on location by ${hhmm(sun.rise - 0.5)}.`);
+  else if (Math.abs(h - sun.set) < 1.1)
+    parts.push(`Evening golden hour is strongest around ${hhmm(sun.set - 0.3)}. Stay for blue hour.`);
+  if (!peakHr.isDay && day.moon.illum>0.7)
+    parts.push(`Moon is ${Math.round(day.moon.illum*100)}% illuminated and up — usable for landscape.`);
+  if (peakHr.wind>20)
+    parts.push(`Wind at ${Math.round(peakHr.wind)} km/h — long exposures will need a heavier rig.`);
+  if (parts.length===0)
+    parts.push('Conditions are steady but unremarkable. A good day for planning, scouting, or editing.');
+  return parts.join(' ');
+}
+
+function drawMoonVis(illum){
+  const svg = $('#moonVis');
+  const cx = 28, cy = 28, r = 22;
+  // shadow disk, lit disk on top via clipping
+  // illum 0 = no light, 1 = full
+  // We'll draw a light circle, then overlay a shadow ellipse whose width depends on illum
+  const shadowW = (1 - illum) * r; // half-width of shadow ellipse
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="moonLight" cx="40%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#fff7e3"/>
+        <stop offset="100%" stop-color="#d9c9a5"/>
+      </radialGradient>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#2d3553" opacity="0.85"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#moonLight)" stroke="#8a7c62" stroke-width="0.5"/>
+    <ellipse cx="${cx - (r-shadowW)}" cy="${cy}" rx="${shadowW}" ry="${r}" fill="#1a1f36" opacity="0.9"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#5c4f47" stroke-width="0.8"/>
+  `;
+}
+
+/* ══════════════════════════════════════════════════════════
+   HERO STRIP — "peak window this week"
+   ══════════════════════════════════════════════════════════ */
+function updateHero(){
+  let best = { score:-1 };
+  for (let d=0; d<DAYS; d++){
+    for (let h=0; h<HOURS; h++){
+      if (WEEK[d].hours[h].score > best.score){
+        best = { ...WEEK[d].hours[h], d, h };
+      }
+    }
+  }
+  const date = dateForDay(best.d);
+  const label = best.d===0 ? 'Today' : dayLongs[date.getDay()];
+
+  $('#peakTime').innerHTML = `${label}<br><span style="font-size:34px; color:var(--ink-soft); font-style:italic">${hhmm(best.h)}</span>`;
+  $('#peakDesc').textContent = `${fmtDate(date)} · ${scoreLabel(best.score).toLowerCase()} alignment of conditions`;
+  $('#peakScore').textContent = best.score;
+  $('#peakBreakdown').innerHTML = `
+    <span>Visibility</span> ${best.visibility.toFixed(1)} km · 
+    <span>Cloud</span> ${Math.round(best.cloud)}% · 
+    <span>Fog</span> ${Math.round(best.fogProb*100)}%<br>
+    <span>Wind</span> ${Math.round(best.wind)} km/h · 
+    <span>Moon</span> ${Math.round(WEEK[best.d].moon.illum*100)}%
+  `;
+
+  // Story line
+  const bits = [];
+  const sun = WEEK[best.d].sun;
+  if (Math.abs(best.h-sun.rise) < 1) bits.push('golden hour');
+  if (Math.abs(best.h-sun.set)  < 1) bits.push('evening gold');
+  if (best.fogProb>0.5) bits.push('fog');
+  if (!best.isDay && WEEK[best.d].moon.illum>0.6) bits.push(`${Math.round(WEEK[best.d].moon.illum*100)}% moon`);
+  if (best.cloud<25) bits.push('clear skies');
+  else if (best.cloud<55) bits.push('textured cloud');
+  if (best.wind<10) bits.push('still air');
+  if (bits.length===0) bits.push('quiet, diffuse light');
+
+  $('#peakStory').innerHTML = `<em>${bits.join(' · ')}</em>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   BOOT
+   ══════════════════════════════════════════════════════════ */
+function init(){
+  buildHeatmap();
+  drawCompound();
+  selectDay(0);
+  updateHero();
+  refreshHeatmapSelection();
+
+  window.addEventListener('resize', () => {
+    // SVGs use viewBox so they already scale; nothing to redraw unless we add responsive recompute
+  });
+}
+init();
 </script>
 </body>
 </html>
